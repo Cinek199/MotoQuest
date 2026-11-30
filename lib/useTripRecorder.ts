@@ -1,8 +1,9 @@
 "use client";
 
-// Zapis aktywnej wyprawy, gdy ekran Mapa NIE jest otwarty (Profil, Garaz itd.).
-// Na mapie robi to useMotoQuestTracking - ten hook wtedy spi (enabled=false),
-// wiec oba nigdy nie zapisuja tych samych punktow.
+// Odkrywanie (kafelki, dystans, miejscowosci) gdy ekran Mapa NIE jest otwarty
+// (Profil, Ranking itd.), plus punkty z uslugi Android zebrane w tle. Trasa wyprawy
+// zapisuje sie tylko, gdy wyprawa jest rozpoczeta. Na mapie robi to
+// useMotoQuestTracking - ten hook wtedy spi (enabled=false), wiec punkty sie nie dubluja.
 
 import { useEffect } from "react";
 
@@ -20,7 +21,7 @@ import { getTownName } from "./reverseGeocode";
 import { addUniqueString, getJson, getNumber, setJson, setNumber, STORAGE_KEYS } from "./storage";
 import { countVoivodeshipTile } from "./progressCore";
 import { getTileId } from "./tiles";
-import { appendActiveTripPoint, hasActiveTrip } from "./trips";
+import { appendActiveTripPoint } from "./trips";
 import { unlockDistanceAchievements } from "./useMotoQuestTracking";
 
 type Point = {
@@ -90,7 +91,6 @@ export function useTripRecorder(enabled: boolean) {
       if (watchId !== null || !("geolocation" in navigator)) return;
       watchId = navigator.geolocation.watchPosition(
         (position) => {
-          if (!hasActiveTrip()) return;
           if (last && (position.coords.accuracy ?? 0) > 120) return;
           const now = Date.now();
           const checkPlace = now - lastPlaceCheck > 15000;
@@ -121,7 +121,7 @@ export function useTripRecorder(enabled: boolean) {
 
     // Punkty zebrane przez usluge Android, gdy aplikacja byla w tle.
     const syncNative = async () => {
-      if (!isNativeAndroid() || nativeBusy || !hasActiveTrip()) return;
+      if (!isNativeAndroid() || nativeBusy) return;
       nativeBusy = true;
       try {
         if (Date.now() - nativeStartedAt > 30000) {
@@ -152,16 +152,12 @@ export function useTripRecorder(enabled: boolean) {
       }
     };
 
-    // Wyprawa moze zostac rozpoczeta/zakonczona z panelu Wyprawy w trakcie.
+    // Odkrywanie dziala zawsze (nie tylko podczas wyprawy); trasa zapisuje sie
+    // tylko, gdy wyprawa jest rozpoczeta (appendActiveTripPoint).
     const tick = () => {
       if (stopped) return;
-      if (hasActiveTrip()) {
-        startWatch();
-        void syncNative();
-      } else {
-        stopWatch();
-        nativeStartedAt = 0;
-      }
+      startWatch();
+      void syncNative();
     };
 
     tick();

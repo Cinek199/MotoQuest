@@ -179,7 +179,7 @@ export default function SettingsPanel() {
 
       <OfflineMapPanel />
 
-      <div className="mq-settings-version">MotoQuest 2.4 offline</div>
+      <div className="mq-settings-version">MotoQuest 2.5 offline</div>
     </section>
   );
 }

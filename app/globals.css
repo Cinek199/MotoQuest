@@ -3127,3 +3127,30 @@ textarea::placeholder {
   font-size: 0.92rem;
   line-height: 1.45;
 }
+
+/* Poziomo na telefonie (niski ekran): przyciski mapy w dwoch kolumnach przy prawej
+   krawedzi, tuz pod dzwonkiem - pojedyncza kolumna nie miescila sie i przycisk
+   pomniejszania wychodzil poza ekran. Pierwsza kolumna (od prawej): warstwy, GPS,
+   centrowanie; druga: maly ekran i zoom. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .mq-map-controls {
+    top: calc(var(--mq-safe-top) + 3.9rem);
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(3, auto);
+    align-items: start;
+    justify-items: end;
+    column-gap: 0.35rem;
+    row-gap: 0.35rem;
+    direction: rtl;
+  }
+
+  .mq-map-controls > * {
+    direction: ltr;
+  }
+
+  /* Zoom (+/-) jest wysoki - zajmuje dwa wiersze, zeby nie rozpychac pierwszego. */
+  .mq-map-controls > div:last-child {
+    grid-row: span 2;
+  }
+}

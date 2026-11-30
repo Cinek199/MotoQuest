@@ -82,7 +82,7 @@ export default function BackupPanel() {
       <div className="mq-cloud-status-card is-online">
         <div>
           <strong>Tryb lokalny</strong>
-          <p>{status || (lastAuto ? `Automatyczna kopia po wyprawie: ${lastAuto}. Pelna kopia ze zdjeciami - przycisk ponizej.` : "Po kazdej wyprawie aplikacja robi automatyczna kopie w Dokumenty/MotoQuest/auto. Pelna kopia ze zdjeciami - przycisk ponizej.")}</p>
+          <p>{status || (lastAuto ? `Automatyczna kopia po wyprawie: ${lastAuto}. Pelna kopia ze zdjeciami - przycisk ponizej.` : "Codziennie i po kazdej wyprawie aplikacja robi automatyczna kopie w Dokumenty/MotoQuest/auto. Pelna kopia ze zdjeciami - przycisk ponizej.")}</p>
         </div>
       </div>
 

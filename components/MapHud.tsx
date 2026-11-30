@@ -25,6 +25,7 @@ type MapHudProps = {
   onEnterPictureInPicture?: () => void;
   onOpenNotifications: () => void;
   onStopRecording?: () => void;
+  onStartRecording?: () => void;
   onToggleFog: () => void;
   onToggleLabels: () => void;
   onToggleBoundary: () => void;
@@ -47,6 +48,7 @@ export default function MapHud({
   onEnterPictureInPicture,
   onOpenNotifications,
   onStopRecording,
+  onStartRecording,
   onToggleFog,
   onToggleLabels,
   onToggleBoundary,
@@ -191,6 +193,20 @@ export default function MapHud({
         <LayerToggle title="Nazwy i drogi" subtitle="Etykiety podkladu mapy" active={labelsEnabled} onClick={onToggleLabels}/>
         <LayerToggle title="Granice odkryc" subtitle="Pomaranczowy obrys terenu" active={boundaryEnabled} onClick={onToggleBoundary}/>
       </div>}
+
+      {!activeTrip && onStartRecording && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-4 z-20 flex justify-center">
+          <button
+            type="button"
+            aria-label="Rozpocznij nagrywanie jazdy"
+            onClick={onStartRecording}
+            className="pointer-events-auto flex items-center gap-2 rounded-full border border-orange-500/60 bg-black/82 px-5 py-2.5 text-[13px] font-black uppercase tracking-[0.12em] text-white shadow-2xl shadow-black/80 backdrop-blur-md transition active:scale-95"
+          >
+            <span className="h-3 w-3 rounded-full bg-orange-500 shadow-[0_0_14px_rgba(255,107,0,0.9)]" />
+            Start jazdy
+          </button>
+        </div>
+      )}
 
       {activeTrip && (
         <div className="mq-recording-panel pointer-events-none absolute inset-x-5 bottom-3 z-20">

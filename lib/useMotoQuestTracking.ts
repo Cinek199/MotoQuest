@@ -12,7 +12,6 @@ import {
   isNativeAndroid,
   type NativeLocationPoint,
   startNativeBackgroundTracking,
-  stopNativeBackgroundTracking,
 } from "./nativeAndroid";
 import { savePlayer } from "./playerService";
 import { countVoivodeshipTile } from "./progressCore";
@@ -26,7 +25,7 @@ import {
   STORAGE_KEYS,
 } from "./storage";
 import { getTileId } from "./tiles";
-import { appendActiveTripPoint, hasActiveTrip } from "./trips";
+import { appendActiveTripPoint } from "./trips";
 import { supabase } from "./supabase";
 
 type Position = {
@@ -129,9 +128,6 @@ export function useMotoQuestTracking({
     );
 
     let nativeSyncRunning = false;
-    // Zakladamy, ze usluga mogla zostac z poprzedniej sesji - zatrzymujemy ja raz,
-    // potem tylko przy zmianie stanu (bez wywolan mostka co 5 s).
-    let nativeServiceRunning = true;
 
     const syncNativeTracking = async () => {
       if (!isNativeAndroid() || nativeSyncRunning) {
@@ -141,18 +137,10 @@ export function useMotoQuestTracking({
       nativeSyncRunning = true;
 
       try {
-        // Usluga GPS w tle dziala tylko podczas swiadomie rozpoczetej wyprawy.
-        if (!hasActiveTrip()) {
-          if (nativeServiceRunning) {
-            await stopNativeBackgroundTracking();
-            nativeServiceRunning = false;
-          }
-          return;
-        }
-
-        // Start jest idempotentny - wznawia usluge, jesli system ja zamknal.
+        // Odkrywanie dziala zawsze, gdy aplikacja jest otwarta (takze zminimalizowana
+        // lub przy zablokowanym ekranie). Zamkniecie aplikacji zatrzymuje usluge
+        // (MainActivity.onDestroy / onTaskRemoved). Start jest idempotentny.
         await startNativeBackgroundTracking();
-        nativeServiceRunning = true;
         const points = await drainNativeLocations();
 
         if (points.length > 0) {
@@ -187,9 +175,6 @@ export function useMotoQuestTracking({
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("focus", handleVisibilityChange);
       cleanupCompass();
-      if (!hasActiveTrip()) {
-        void stopNativeBackgroundTracking();
-      }
       if (markerAnimationRef.current !== null) window.cancelAnimationFrame(markerAnimationRef.current);
     };
   }, [addTileLayer, map]);

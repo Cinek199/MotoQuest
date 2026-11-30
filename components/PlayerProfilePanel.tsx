@@ -273,7 +273,7 @@ export default function PlayerProfilePanel({
             <p>
               {activeBike
                 ? `Aktywny motocykl: ${activeBike.brand} ${activeBike.model}`
-                : "Dodaj aktywny motocykl, aby domknac profil kierowcy."}
+                : "Odkrywaj mape, zbieraj XP i porownuj sie ze znajomymi."}
             </p>
 
             <div className="mq-profile-xp-inline">
@@ -311,21 +311,6 @@ export default function PlayerProfilePanel({
 
       <div className="mq-profile-grid">
         <article className="mq-profile-card-surface">
-          <span className="mq-profile-card-label">Aktywny motocykl</span>
-          <strong className="mq-profile-card-title">
-            {activeBike ? `${activeBike.brand} ${activeBike.model}` : "Brak motocykla"}
-          </strong>
-          <p className="mq-profile-card-copy">
-            {activeBike
-              ? `Przebieg przypisywany jest do tej maszyny podczas jazdy.`
-              : "Przejdz do garazu i ustaw swoj glowny motocykl."}
-          </p>
-          <a href="/#garage" className="mq-profile-shortcut-link">
-            Otworz garaz
-          </a>
-        </article>
-
-        <article className="mq-profile-card-surface">
           <span className="mq-profile-card-label">Ostatnia aktywnosc</span>
           <strong className="mq-profile-card-title">
             {lastTrip ? lastTrip.name : "Brak zapisanej wyprawy"}
@@ -333,7 +318,7 @@ export default function PlayerProfilePanel({
           <p className="mq-profile-card-copy">
             {lastTrip
               ? `${lastTrip.date} - ${lastTrip.distance.toFixed(1)} km - +${lastTrip.xp} XP`
-              : "Rozpocznij wyprawe, aby zapisac pierwszy slad odkrywcy."}
+              : "Na mapie dotknij Start jazdy, aby zapisac pierwszy slad odkrywcy."}
           </p>
           <div className="mq-profile-card-meta">
             <span>{trips.length} wypraw</span>
@@ -343,11 +328,6 @@ export default function PlayerProfilePanel({
       </div>
 
       <div className="mq-profile-shortcuts">
-        <a href="/#garage" className="mq-profile-shortcut-card">
-          <span className="mq-profile-shortcut-icon">G</span>
-          <strong>Garaz</strong>
-          <small>Motocykle i aktywna maszyna</small>
-        </a>
         <a href="/#achievements" className="mq-profile-shortcut-card">
           <span className="mq-profile-shortcut-icon">O</span>
           <strong>Osiagniecia</strong>
@@ -355,8 +335,8 @@ export default function PlayerProfilePanel({
         </a>
         <a href="/#ranking" className="mq-profile-shortcut-card">
           <span className="mq-profile-shortcut-icon">R</span>
-          <strong>Rekordy</strong>
-          <small>Twoje najlepsze wyniki</small>
+          <strong>Ranking</strong>
+          <small>Znajomi i Twoje rekordy</small>
         </a>
         <a href="/#settings" className="mq-profile-shortcut-card">
           <span className="mq-profile-shortcut-icon">U</span>

@@ -12,7 +12,7 @@
 import { Capacitor } from "@capacitor/core";
 import { Directory, Encoding, Filesystem } from "@capacitor/filesystem";
 
-export const BIG_KEYS = ["mq_trips", "mq_active_trip", "mq_tiles", "mq_trip_photos"] as const;
+export const BIG_KEYS = ["mq_trips", "mq_active_trip", "mq_tiles", "mq_trip_photos", "mq_friends"] as const;
 const BIG_KEY_SET = new Set<string>(BIG_KEYS);
 const DIR = "store";
 const WRITE_DELAY_MS = 1000;

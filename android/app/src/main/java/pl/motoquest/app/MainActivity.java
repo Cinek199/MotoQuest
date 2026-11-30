@@ -44,6 +44,15 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
+    public void onDestroy() {
+        // Calkowite zamkniecie aplikacji (Wstecz / zamkniecie) = koniec pracy w tle.
+        if (isFinishing()) {
+            stopService(new android.content.Intent(this, BackgroundLocationService.class));
+        }
+        super.onDestroy();
+    }
+
+    @Override
     public void onPause() {
         setAppVisible(false);
         super.onPause();

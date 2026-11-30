@@ -8,6 +8,7 @@ import CityMissionsPanel from "../components/CityMissionsPanel";
 import BackupPanel from "../components/BackupPanel";
 import DevRuntimeGuard from "../components/DevRuntimeGuard";
 import GaragePanel from "../components/GaragePanel";
+import FriendsPanel from "../components/FriendsPanel";
 import PersonalRecordsPanel from "../components/PersonalRecordsPanel";
 import MapView from "../components/MapView";
 import NotificationsPanel from "../components/NotificationsPanel";
@@ -23,6 +24,7 @@ import XPBar from "../components/XPBar";
 import { signInAnonymously } from "../lib/auth";
 import { initBigStore } from "../lib/bigStore";
 import { installErrorLog } from "../lib/errorLog";
+import { autoBackupAfterTrip } from "../lib/localBackend";
 import { getUnreadNotificationsCount } from "../lib/notifications";
 import { loadPlayer } from "../lib/playerService";
 import { usePlayerStats } from "../lib/usePlayerStats";
@@ -38,11 +40,8 @@ const tabs: Array<{
   label: string;
 }> = [
   { id: "map", label: "Mapa" },
-  { id: "trips", label: "Wyprawy" },
   { id: "profile", label: "Profil" },
-  { id: "garage", label: "Garaz" },
-  { id: "tasks", label: "Zadania" },
-  { id: "ranking", label: "Rekordy" },
+  { id: "ranking", label: "Ranking" },
 ];
 
 // Najpierw wczytujemy duze dane (wyprawy, kafelki) z plikow do pamieci,
@@ -51,8 +50,15 @@ export default function Page() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    installErrorLog("2.4");
-    void initBigStore().then(() => setReady(true));
+    installErrorLog("2.5");
+    void initBigStore().then(() => {
+      setReady(true);
+      // Automatyczna kopia raz na dobe (oprocz kopii po kazdej wyprawie).
+      const last = Date.parse(localStorage.getItem("mq_last_auto_backup") || "");
+      if (!Number.isFinite(last) || Date.now() - last > 24 * 3600 * 1000) {
+        window.setTimeout(() => void autoBackupAfterTrip(), 8000);
+      }
+    });
   }, []);
 
   if (!ready) {
@@ -248,7 +254,8 @@ function Home() {
 
         {activeTab === "ranking" && (
           <section className="mq-screen mq-screen-safe space-y-3">
-            <ScreenHeader title="Rekordy" />
+            <ScreenHeader title="Ranking" />
+            <FriendsPanel />
             <PersonalRecordsPanel />
           </section>
         )}

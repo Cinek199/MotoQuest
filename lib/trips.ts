@@ -1,7 +1,6 @@
 import { unlockAchievement } from "./achievements";
 import { calculateDistanceKm } from "./distance";
 import { autoBackupAfterTrip } from "./localBackend";
-import { stopNativeBackgroundTracking } from "./nativeAndroid";
 import { getJson, setJson, STORAGE_KEYS } from "./storage";
 
 export type TripRoutePoint = {
@@ -67,6 +66,25 @@ export function hasActiveTrip() {
   return localStorage.getItem(STORAGE_KEYS.activeTrip) !== null;
 }
 
+// Start jazdy jednym dotknieciem z mapy (nazwa automatyczna, np. "Jazda 30.11 22:40").
+export function startNewTrip(name?: string) {
+  const now = new Date();
+  const trip: ActiveTrip = {
+    name:
+      name?.trim() ||
+      `Jazda ${now.toLocaleDateString("pl-PL", { day: "2-digit", month: "2-digit" })} ${now.toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" })}`,
+    route: [],
+    startedAt: now.getTime(),
+    startDistance: getNumber(STORAGE_KEYS.distance),
+    startTiles: getJson<string[]>(STORAGE_KEYS.tiles, []).length,
+    startTowns: getJson<string[]>(STORAGE_KEYS.towns, []).length,
+    startVoivodeships: getJson<string[]>(STORAGE_KEYS.voivodeships, []).length,
+  };
+  saveActiveTrip(trip);
+  window.dispatchEvent(new Event("motoquest-progress-updated"));
+  return trip;
+}
+
 export function saveActiveTrip(trip: ActiveTrip) {
   setJson(STORAGE_KEYS.activeTrip, trip);
 }
@@ -130,7 +148,6 @@ export function finishActiveTrip() {
 
   setJson(STORAGE_KEYS.trips, nextTrips);
   localStorage.removeItem(STORAGE_KEYS.activeTrip);
-  void stopNativeBackgroundTracking();
   // Kopia zapasowa po kazdej wyprawie (Dokumenty/MotoQuest/auto, 5 ostatnich).
   window.setTimeout(() => void autoBackupAfterTrip(), 1500);
   unlockTripAchievements(nextTrips, finishedTrip);

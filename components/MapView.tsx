@@ -10,12 +10,19 @@ import {
   isNativeAndroid,
 } from "../lib/nativeAndroid";
 import { cachedMapStyle } from "../lib/mapTileCache";
+import {
+  computeOverlayLayers,
+  drawOverlayLayers,
+  type OverlayLayer,
+  type OverlaySource,
+} from "../lib/mapOverlays";
+import { getFriends } from "../lib/progressCard";
+import { subscribeStorageRefresh } from "../lib/useStorageRefresh";
 import { savePlayer } from "../lib/playerService";
 import { supabase } from "../lib/supabase";
 import { TILE_SIZE } from "../lib/tiles";
-import { ActiveTrip, finishActiveTrip, getActiveTrip } from "../lib/trips";
+import { ActiveTrip, finishActiveTrip, getActiveTrip, startNewTrip } from "../lib/trips";
 import { useMotoQuestTracking } from "../lib/useMotoQuestTracking";
-import { subscribeStorageRefresh } from "../lib/useStorageRefresh";
 
 const MAP_STYLE =
   "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
@@ -48,6 +55,33 @@ type FogTextureOffset = ScreenPoint;
 
 // Wydajnosc: dane mgly trzymamy poza stanem Reacta. Przesuwanie mapy nie
 // przerysowuje wtedy calego ekranu (HUD itd.), tylko oznacza plotno do odswiezenia.
+// Warstwy nad mgla (widok calej Polski, tereny znajomych). Na ekranie jest
+// zawsze jedna mapa, wiec stan modulu wystarcza.
+const overlayState: {
+  friendSources: OverlaySource[];
+  layers: OverlayLayer[];
+  myTiles: { size: number; tiles: string[] };
+} = { friendSources: [], layers: [], myTiles: { size: -1, tiles: [] } };
+
+// Ponizej tego zoomu mgla nie pokaze wszystkich odkryc - rysujemy je jako plamy.
+const OVERVIEW_MAX_ZOOM = 12;
+
+function refreshOverlayLayers(map: maplibregl.Map, discoveredTileIds: Set<string>) {
+  if (overlayState.myTiles.size !== discoveredTileIds.size) {
+    overlayState.myTiles = { size: discoveredTileIds.size, tiles: [...discoveredTileIds] };
+  }
+  overlayState.layers = computeOverlayLayers(map, [
+    ...overlayState.friendSources,
+    {
+      alpha: 0.62,
+      color: "#ff6b00",
+      key: "me",
+      maxZoom: OVERVIEW_MAX_ZOOM,
+      tiles: overlayState.myTiles.tiles,
+    },
+  ]);
+}
+
 type FogStore = {
   boundaryEdges: FogBoundaryEdge[];
   revealTiles: FogRevealTile[];
@@ -165,6 +199,43 @@ export default function MapView({
 
     return subscribeStorageRefresh(syncActiveTrip, 2000);
   }, []);
+
+  // Tereny znajomych (karty postepu) - odswiezane po dodaniu karty lub zmianie widocznosci.
+  useEffect(() => {
+    if (!map) {
+      return;
+    }
+
+    const tilesByCard = new Map<string, string[]>();
+    const load = () => {
+      const visible = getFriends().filter((friend) => friend.visible && friend.tiles.length > 0);
+      overlayState.friendSources = visible.map((friend) => {
+        // Ta sama tablica dla tej samej karty = bez ponownego przeliczania wspolrzednych.
+        const cardKey = `${friend.id}|${friend.exportedAt}`;
+        if (!tilesByCard.has(cardKey)) tilesByCard.set(cardKey, friend.tiles);
+        return {
+          alpha: 0.42,
+          color: friend.color,
+          key: friend.id,
+          tiles: tilesByCard.get(cardKey) as string[],
+        };
+      });
+      updateFogOverlay(
+        map,
+        discoveredTileIdsRef.current,
+        setFogRevealTiles,
+        setFogBoundaryEdges,
+        setFogTextureOffset
+      );
+    };
+
+    load();
+    const unsubscribe = subscribeStorageRefresh(load, 30000);
+    return () => {
+      unsubscribe();
+      overlayState.friendSources = [];
+    };
+  }, [map, setFogBoundaryEdges, setFogRevealTiles, setFogTextureOffset]);
 
   useEffect(() => {
     if (!map) {
@@ -346,6 +417,10 @@ export default function MapView({
     setLabelsEnabled(next);
   };
 
+  const startActiveTrip = () => {
+    setActiveTrip(startNewTrip());
+  };
+
   const stopActiveTrip = async () => {
     const result = finishActiveTrip();
 
@@ -401,6 +476,7 @@ export default function MapView({
         }
         onOpenNotifications={onOpenNotifications}
         onStopRecording={stopActiveTrip}
+        onStartRecording={startActiveTrip}
         onToggleFog={() => setFogEnabled((value) => !value)}
         onToggleLabels={toggleLabels}
         onToggleBoundary={() => setBoundaryEnabled((value) => !value)}
@@ -623,6 +699,7 @@ function updateFogOverlay(
     });
   });
 
+  refreshOverlayLayers(map, discoveredTileIds);
   setFogRevealTiles(revealTiles);
   setFogBoundaryEdges(boundaryEdges);
 }
@@ -812,6 +889,7 @@ function drawFogCanvas(
   context.fillRect(0, 0, width, height);
 
   drawDiscoveryBoundary(context, boundaryEdges);
+  drawOverlayLayers(context, overlayState.layers);
 }
 
 function drawTiledFogTexture(

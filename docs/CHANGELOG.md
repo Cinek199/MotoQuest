@@ -1,3 +1,14 @@
+# 2.5 - Znajomi (karty postepu), odkrywanie zawsze wlaczone - 2026-11-30
+
+- Karty postepu (`lib/progressCard.ts`): plik z nickiem, statystykami i kafelkami (gzip), wysylany przez systemowe "Udostepnij" (@capacitor/share). Wczytanie karty znajomego z pliku. Znajomi w `mq_friends` (bigStore, kopia zapasowa).
+- Zakladka Ranking: ranking Ty + znajomi (`components/FriendsPanel.tsx`) i rekordy osobiste; widocznosc znajomego na mapie, usuwanie.
+- Mapa: tereny znajomych w ich kolorach nad mgla oraz widok calej Polski - po oddaleniu (zoom < 12) Twoje odkrycia jako pomaranczowe plamy (`lib/mapOverlays.ts`).
+- Odkrywanie dziala od uruchomienia aplikacji, takze zminimalizowanej i przy zablokowanym ekranie (usluga w tle z powiadomieniem). Calkowite zamkniecie (Wstecz / z listy ostatnich) zatrzymuje usluge (`MainActivity.onDestroy`, `onTaskRemoved`). Wyprawa ("Start jazdy" na mapie) jest opcjonalna - zapisuje trase do rekordow.
+- Ukryte zakladki Zadania, Garaz, Wyprawy (kod zostaje); menu: Mapa, Profil, Ranking.
+- Automatyczna kopia zapasowa takze raz na dobe.
+- Poziomo na telefonie: przyciski mapy w dwoch kolumnach (zoom nie jest juz uciety).
+- versionCode 11, versionName 2.5.
+
 # 2.4 - Porzadki i wdrazanie jednym poleceniem - 2026-11-30
 
 - `npm run android:deploy` (`scripts/deploy-phone.ps1`): build + instalacja na OnePlus 8 przez ADB (USB/Wi-Fi) z zachowaniem danych; uruchamia aplikacje tylko, gdy ekran jest wlaczony i nie ma na nim innej aplikacji (np. BMW OS). Opcje: `-SkipBuild`, `-NoLaunch`, `-Serial`.
