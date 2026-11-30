@@ -19,7 +19,7 @@ import {
 import { getTownName } from "./reverseGeocode";
 import { addUniqueString, getJson, getNumber, setJson, setNumber, STORAGE_KEYS } from "./storage";
 import { getTileId } from "./tiles";
-import { appendActiveTripPoint, getActiveTrip } from "./trips";
+import { appendActiveTripPoint, hasActiveTrip } from "./trips";
 import { unlockDistanceAchievements } from "./useMotoQuestTracking";
 
 type Point = {
@@ -47,6 +47,8 @@ export function useTripRecorder(enabled: boolean) {
     let last: { lat: number; lon: number } | null = null;
     let lastPlaceCheck = 0;
     let nativeBusy = false;
+    // Ponowny start uslugi co 30 s (gdyby system ja zamknal), nie co 4 s.
+    let nativeStartedAt = 0;
     let stopped = false;
 
     const notify = () => {
@@ -101,7 +103,7 @@ export function useTripRecorder(enabled: boolean) {
       if (watchId !== null || !("geolocation" in navigator)) return;
       watchId = navigator.geolocation.watchPosition(
         (position) => {
-          if (!getActiveTrip()) return;
+          if (!hasActiveTrip()) return;
           if (last && (position.coords.accuracy ?? 0) > 120) return;
           const now = Date.now();
           const checkPlace = now - lastPlaceCheck > 15000;
@@ -132,10 +134,13 @@ export function useTripRecorder(enabled: boolean) {
 
     // Punkty zebrane przez usluge Android, gdy aplikacja byla w tle.
     const syncNative = async () => {
-      if (!isNativeAndroid() || nativeBusy || !getActiveTrip()) return;
+      if (!isNativeAndroid() || nativeBusy || !hasActiveTrip()) return;
       nativeBusy = true;
       try {
-        await startNativeBackgroundTracking();
+        if (Date.now() - nativeStartedAt > 30000) {
+          await startNativeBackgroundTracking();
+          nativeStartedAt = Date.now();
+        }
         const points = (await drainNativeLocations())
           .filter((p: NativeLocationPoint) => Number.isFinite(p.lat) && Number.isFinite(p.lon))
           .sort((a, b) => a.timestamp - b.timestamp);
@@ -163,11 +168,12 @@ export function useTripRecorder(enabled: boolean) {
     // Wyprawa moze zostac rozpoczeta/zakonczona z panelu Wyprawy w trakcie.
     const tick = () => {
       if (stopped) return;
-      if (getActiveTrip()) {
+      if (hasActiveTrip()) {
         startWatch();
         void syncNative();
       } else {
         stopWatch();
+        nativeStartedAt = 0;
       }
     };
 

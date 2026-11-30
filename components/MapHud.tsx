@@ -9,6 +9,7 @@ import {
 } from "../lib/explorationProgress";
 import { getProfile, type PlayerProfile } from "../lib/profile";
 import type { ActiveTrip } from "../lib/trips";
+import { subscribeStorageRefresh } from "../lib/useStorageRefresh";
 
 type MapHudProps = {
   activeTrip?: ActiveTrip | null;
@@ -62,6 +63,13 @@ export default function MapHud({
   const explorationPercent = formatDiscoveryPercent(tilesCount);
   const explorationWidth = explorationLevel > 0 ? Math.max(3, explorationLevel) : 0;
   const gpsReady = currentTown !== "Ladowanie..." && currentTown !== "Nieznana";
+  // Zegar nagrywania tyka tylko w HUD (nie przerysowuje calej mapy).
+  const [, setClockTick] = useState(0);
+  useEffect(() => {
+    if (!activeTrip) return;
+    const timer = window.setInterval(() => setClockTick((tick) => tick + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [activeTrip]);
   const recordingTime = activeTrip
     ? formatRecordingTime(Math.max(0, Math.floor((Date.now() - activeTrip.startedAt) / 1000)))
     : "00:00:00";
@@ -71,16 +79,14 @@ export default function MapHud({
 
     syncProfile();
 
-    const interval = window.setInterval(syncProfile, 2000);
-
-    return () => window.clearInterval(interval);
+    return subscribeStorageRefresh(syncProfile, 10000);
   }, []);
 
   return (
     <>
       <div className="mq-map-hud-top pointer-events-none absolute inset-x-3 z-20">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl border border-orange-500/35 bg-black/82 text-sm font-black text-orange-500 shadow-2xl backdrop-blur-xl">
+          <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl border border-orange-500/35 bg-black/82 text-sm font-black text-orange-500 shadow-2xl backdrop-blur-md">
             {profile.avatarUrl ? (
               <img
                 src={profile.avatarUrl}
@@ -105,7 +111,7 @@ export default function MapHud({
             type="button"
             aria-label="Powiadomienia"
             onClick={onOpenNotifications}
-            className="pointer-events-auto relative flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-black/82 text-zinc-300 shadow-2xl backdrop-blur-xl transition active:scale-95"
+            className="pointer-events-auto relative flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-black/82 text-zinc-300 shadow-2xl backdrop-blur-md transition active:scale-95"
           >
             <svg
               viewBox="0 0 24 24"
@@ -125,7 +131,7 @@ export default function MapHud({
           </button>
         </div>
 
-        <section className="mq-map-region-card mt-3 overflow-hidden rounded-[1.1rem] border border-white/10 bg-black/70 shadow-2xl backdrop-blur-xl">
+        <section className="mq-map-region-card mt-3 overflow-hidden rounded-[1.1rem] border border-white/10 bg-black/70 shadow-2xl backdrop-blur-md">
           <div className="mq-map-region-card-inner flex items-center gap-2.5 px-4 py-3">
             <VoivodeshipCrest name={currentVoivodeship} />
 
@@ -172,7 +178,7 @@ export default function MapHud({
             <PictureInPictureIcon />
           </HudRoundButton>
         )}
-        <div className="pointer-events-auto overflow-hidden rounded-full border border-white/10 bg-black/82 shadow-2xl backdrop-blur-xl">
+        <div className="pointer-events-auto overflow-hidden rounded-full border border-white/10 bg-black/82 shadow-2xl backdrop-blur-md">
           <HudZoomButton label="+" onClick={onZoomIn} />
           <div className="h-px bg-white/10" />
           <HudZoomButton label="-" onClick={onZoomOut} />
@@ -188,7 +194,7 @@ export default function MapHud({
 
       {activeTrip && (
         <div className="mq-recording-panel pointer-events-none absolute inset-x-5 bottom-3 z-20">
-          <section className="overflow-hidden rounded-[1.35rem] border border-orange-500/25 bg-black/82 shadow-2xl shadow-black/80 backdrop-blur-xl">
+          <section className="overflow-hidden rounded-[1.35rem] border border-orange-500/25 bg-black/82 shadow-2xl shadow-black/80 backdrop-blur-md">
             <div className="flex items-center justify-between gap-3 border-b border-white/10 px-3 py-2.5">
               <div className="flex items-center gap-3">
                 <div>
@@ -251,7 +257,7 @@ function HudRoundButton({
     </>
   );
   const className = [
-    "flex h-12 w-12 flex-col items-center justify-center rounded-full border bg-black/82 text-[10px] font-black shadow-2xl backdrop-blur-xl",
+    "flex h-12 w-12 flex-col items-center justify-center rounded-full border bg-black/82 text-[10px] font-black shadow-2xl backdrop-blur-md",
     active ? "border-green-500/45 text-green-400" : "border-white/10 text-zinc-300",
     onClick ? "pointer-events-auto transition active:scale-95" : "",
   ].join(" ");

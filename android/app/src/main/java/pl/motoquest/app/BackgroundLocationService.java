@@ -32,8 +32,9 @@ public class BackgroundLocationService extends Service implements LocationListen
 
     private static final String CHANNEL_ID = "motoquest_tracking";
     private static final int NOTIFICATION_ID = 2307;
+    // Bateria: punkt co 3 s / 10 m wystarcza (trasa i tak zapisuje max co 2 s).
     private static final long UPDATE_INTERVAL_MS = 3000L;
-    private static final float MIN_DISTANCE_METERS = 5f;
+    private static final float MIN_DISTANCE_METERS = 10f;
     private static final int MAX_POINTS = 10000;
     private static final Object POINTS_LOCK = new Object();
 
@@ -92,8 +93,13 @@ public class BackgroundLocationService extends Service implements LocationListen
             return;
         }
 
-        requestProvider(LocationManager.GPS_PROVIDER);
-        requestProvider(LocationManager.NETWORK_PROVIDER);
+        // Lokalizacja sieciowa tylko awaryjnie, gdy GPS jest wylaczony -
+        // rownolegle skanowanie Wi-Fi/BTS niepotrzebnie zuzywa baterie.
+        if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+            requestProvider(LocationManager.GPS_PROVIDER);
+        } else {
+            requestProvider(LocationManager.NETWORK_PROVIDER);
+        }
     }
 
     private void requestProvider(String provider) {

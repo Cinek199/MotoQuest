@@ -26,7 +26,7 @@ import { loadPlayer } from "../lib/playerService";
 import { usePlayerStats } from "../lib/usePlayerStats";
 import { useScreenWakeLock } from "../lib/useScreenWakeLock";
 import { setNativeKeepScreenOn } from "../lib/nativeAndroid";
-import { getActiveTrip } from "../lib/trips";
+import { hasActiveTrip } from "../lib/trips";
 import { useTripRecorder } from "../lib/useTripRecorder";
 
 type TabId = "map" | "trips" | "profile" | "garage" | "tasks" | "ranking" | "settings" | "achievements" | "notifications";
@@ -55,7 +55,7 @@ export default function Home() {
   const [tripActive, setTripActive] = useState(false);
 
   useEffect(() => {
-    const sync = () => setTripActive(Boolean(getActiveTrip()));
+    const sync = () => setTripActive(hasActiveTrip());
     sync();
     const interval = window.setInterval(sync, 2000);
     return () => window.clearInterval(interval);
@@ -118,7 +118,7 @@ export default function Home() {
 
     syncNotifications();
 
-    const interval = window.setInterval(syncNotifications, 1000);
+    const interval = window.setInterval(syncNotifications, 5000);
 
     window.addEventListener("mq-notifications-updated", syncNotifications);
 

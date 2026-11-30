@@ -1,3 +1,18 @@
+# 2.2 - Wydajnosc i bateria - 2026-11-30
+
+Pomiar OnePlus 8, ekran Mapa, GPS wlaczony, bez ruchu: CPU aplikacji + WebView
+z ok. 105% + 73% (2.1) do ok. 12-16% + 7-8% (2.2).
+
+- Kamera mapy i znacznik nie animuja sie na postoju (ruch < 4 m / obrot < 4 st.) - wczesniej kazdy odczyt GPS wymuszal ~1 s renderowania mapy w 90 kl./s.
+- Kompas obraca strzalke max 10 razy/s i przy zmianie min. 2 st.
+- Mgla: dane poza stanem Reacta (przesuwanie mapy nie przerysowuje calego ekranu), plotno rysowane na zadanie, dryf 4 kl./s (2 na slabszych), bez dryfu podczas wyprawy, granica bez shadowBlur.
+- MapLibre: pixelRatio max 2 (1,5 na slabszych), bez odswiezania wygaslych kafelkow, cache 120 kafelkow.
+- Aktywna wyprawa parsowana tylko po zmianie (cache w `lib/trips.ts`, `hasActiveTrip()`); punkt trasy max co 2 s.
+- Panele odswiezane zdarzeniami (`lib/useStorageRefresh.ts`) zamiast timerow 1-2 s; Wyprawy nie zapisuja calej listy co 2 s; statystyki bez parsowania wszystkiego co 5 s.
+- Usluga GPS w tle: tylko dostawca GPS (siec tylko awaryjnie), 10 m; bez zbednych wywolan start/stop co kilka sekund.
+- HUD: rozmycie tla 12 px zamiast 24 px.
+- versionCode 8, versionName 2.2.
+
 # 2.1 - Offline: trasa, kopie, mapa i porzadki - 2026-11-30
 
 - Wyprawa nagrywa sie takze poza ekranem Mapa (`lib/useTripRecorder.ts`): GPS, dystans, kafelki, miejscowosci, punkty z uslugi Android.

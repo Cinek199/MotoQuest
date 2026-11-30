@@ -40,9 +40,31 @@ export type FinishedTrip = {
 
 const MIN_POINT_DISTANCE_KM = 0.015;
 const MIN_POINT_INTERVAL_MS = 5000;
+// Bateria: zapis trasy (do ~1 MB JSON) najczesciej co 2 s, nawet przy szybkiej jezdzie.
+const MIN_POINT_GAP_MS = 2000;
 
+let activeTripRaw: string | null | undefined;
+let activeTripCache: ActiveTrip | null = null;
+
+// Wydajnosc: wiele ekranow pyta o aktywna wyprawe co kilka sekund, a jej trasa
+// rosnie do setek KB. Parsujemy JSON tylko, gdy zapis faktycznie sie zmienil,
+// i zwracamy ten sam obiekt - React nie przerysowuje wtedy ekranu.
 export function getActiveTrip() {
-  return getJson<ActiveTrip | null>(STORAGE_KEYS.activeTrip, null);
+  const raw = localStorage.getItem(STORAGE_KEYS.activeTrip);
+  if (raw === activeTripRaw) {
+    return activeTripCache;
+  }
+  activeTripRaw = raw;
+  try {
+    activeTripCache = raw ? (JSON.parse(raw) as ActiveTrip) : null;
+  } catch {
+    activeTripCache = null;
+  }
+  return activeTripCache;
+}
+
+export function hasActiveTrip() {
+  return localStorage.getItem(STORAGE_KEYS.activeTrip) !== null;
 }
 
 export function saveActiveTrip(trip: ActiveTrip) {
@@ -138,8 +160,9 @@ export function appendActiveTripPoint(point: TripRoutePoint) {
     const timeFromLastPoint = point.timestamp - lastPoint.timestamp;
 
     if (
-      distanceFromLastPoint < MIN_POINT_DISTANCE_KM &&
-      timeFromLastPoint < MIN_POINT_INTERVAL_MS
+      timeFromLastPoint < MIN_POINT_GAP_MS ||
+      (distanceFromLastPoint < MIN_POINT_DISTANCE_KM &&
+        timeFromLastPoint < MIN_POINT_INTERVAL_MS)
     ) {
       return false;
     }

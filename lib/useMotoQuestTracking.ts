@@ -25,7 +25,7 @@ import {
   STORAGE_KEYS,
 } from "./storage";
 import { getTileId } from "./tiles";
-import { appendActiveTripPoint, getActiveTrip } from "./trips";
+import { appendActiveTripPoint, hasActiveTrip } from "./trips";
 import { supabase } from "./supabase";
 
 type Position = {
@@ -72,8 +72,15 @@ export function useMotoQuestTracking({
   );
   const [distanceKm, setDistanceKm] = useState(0);
 
+  // Ostatnie polozenie kamery/znacznika - pomijamy animacje, gdy nic sie nie zmienilo.
+  const lastCameraRef = useRef<{ bearing: number; lat: number; lon: number } | null>(null);
+  const lastMarkerPositionRef = useRef<Position | null>(null);
+  const lastCompassPaintRef = useRef({ heading: -999, time: 0 });
+
   useEffect(() => {
     shouldFollowUserRef.current = shouldFollowUser;
+    // Po ponownym wlaczeniu sledzenia kamera ma od razu wrocic do pozycji.
+    lastCameraRef.current = null;
   }, [shouldFollowUser]);
 
   useEffect(() => {
@@ -119,6 +126,9 @@ export function useMotoQuestTracking({
     );
 
     let nativeSyncRunning = false;
+    // Zakladamy, ze usluga mogla zostac z poprzedniej sesji - zatrzymujemy ja raz,
+    // potem tylko przy zmianie stanu (bez wywolan mostka co 5 s).
+    let nativeServiceRunning = true;
 
     const syncNativeTracking = async () => {
       if (!isNativeAndroid() || nativeSyncRunning) {
@@ -129,12 +139,17 @@ export function useMotoQuestTracking({
 
       try {
         // Usluga GPS w tle dziala tylko podczas swiadomie rozpoczetej wyprawy.
-        if (!getActiveTrip()) {
-          await stopNativeBackgroundTracking();
+        if (!hasActiveTrip()) {
+          if (nativeServiceRunning) {
+            await stopNativeBackgroundTracking();
+            nativeServiceRunning = false;
+          }
           return;
         }
 
+        // Start jest idempotentny - wznawia usluge, jesli system ja zamknal.
         await startNativeBackgroundTracking();
+        nativeServiceRunning = true;
         const points = await drainNativeLocations();
 
         if (points.length > 0) {
@@ -169,7 +184,7 @@ export function useMotoQuestTracking({
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("focus", handleVisibilityChange);
       cleanupCompass();
-      if (!getActiveTrip()) {
+      if (!hasActiveTrip()) {
         void stopNativeBackgroundTracking();
       }
       if (markerAnimationRef.current !== null) window.cancelAnimationFrame(markerAnimationRef.current);
@@ -358,7 +373,21 @@ export function useMotoQuestTracking({
   }
 
   function updateMapPosition(map: maplibregl.Map, position: Position) {
-    if (shouldFollowUserRef.current) {
+    // Bateria: GPS podaje pozycje co sekunde, a kazde easeTo to ~1 s
+    // renderowania mapy w 90 kl./s. Na postoju (ruch < 4 m, obrot < 4 st.)
+    // kamera i znacznik zostaja w miejscu, wiec mapa nie renderuje sie wcale.
+    const lastCamera = lastCameraRef.current;
+    const cameraMoved =
+      !lastCamera ||
+      calculateDistanceKm(lastCamera.lat, lastCamera.lon, position.lat, position.lon) > 0.004 ||
+      headingDelta(lastCamera.bearing, markerHeadingRef.current) > 4;
+
+    if (shouldFollowUserRef.current && cameraMoved) {
+      lastCameraRef.current = {
+        bearing: markerHeadingRef.current,
+        lat: position.lat,
+        lon: position.lon,
+      };
       map.easeTo({
         center: [position.lon, position.lat],
         bearing: markerHeadingRef.current,
@@ -379,7 +408,14 @@ export function useMotoQuestTracking({
       return;
     }
 
-    animateMarker(position);
+    const lastMarker = lastMarkerPositionRef.current;
+    if (
+      !lastMarker ||
+      calculateDistanceKm(lastMarker.lat, lastMarker.lon, position.lat, position.lon) > 0.002
+    ) {
+      lastMarkerPositionRef.current = position;
+      animateMarker(position);
+    }
     applyUserMarkerHeading(markerRef.current.getElement(), getDisplayHeading(map));
   }
 
@@ -417,6 +453,18 @@ export function useMotoQuestTracking({
       }
 
       markerHeadingRef.current = smoothHeading(markerHeadingRef.current, heading);
+
+      // Czujnik orientacji podaje dziesiatki odczytow na sekunde - strzalke
+      // obracamy najwyzej 10 razy/s i tylko przy zmianie o min. 2 stopnie.
+      const now = performance.now();
+      const lastPaint = lastCompassPaintRef.current;
+      if (
+        now - lastPaint.time < 100 ||
+        headingDelta(lastPaint.heading, markerHeadingRef.current) < 2
+      ) {
+        return;
+      }
+      lastCompassPaintRef.current = { heading: markerHeadingRef.current, time: now };
 
       if (compassFrameRef.current !== null) {
         return;
@@ -716,6 +764,10 @@ function getCompassHeading(event: CompassOrientationEvent) {
 
 function normalizeHeading(heading: number) {
   return ((heading % 360) + 360) % 360;
+}
+
+function headingDelta(a: number, b: number) {
+  return Math.abs(((((b - a) % 360) + 540) % 360) - 180);
 }
 
 function smoothHeading(previous: number, next: number) {

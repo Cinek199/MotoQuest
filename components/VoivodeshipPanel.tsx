@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { subscribeStorageRefresh } from "../lib/useStorageRefresh";
 
 const ALL_VOIVODESHIPS = [
   "Dolnoslaskie",
@@ -35,14 +36,7 @@ export default function VoivodeshipPanel() {
 
     update();
 
-    window.addEventListener("mq-voivodeships-updated", update);
-
-    const interval = setInterval(update, 1500);
-
-    return () => {
-      window.removeEventListener("mq-voivodeships-updated", update);
-      clearInterval(interval);
-    };
+    return subscribeStorageRefresh(update);
   }, []);
 
   const discoveredKeys = useMemo(() => {

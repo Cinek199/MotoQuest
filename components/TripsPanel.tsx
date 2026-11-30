@@ -15,6 +15,7 @@ import {
   getActiveTrip,
   saveActiveTrip,
 } from "../lib/trips";
+import { subscribeStorageRefresh } from "../lib/useStorageRefresh";
 import TripPhotosPanel from "./TripPhotosPanel";
 import TripRoutePreview from "./TripRoutePreview";
 
@@ -27,21 +28,31 @@ export default function TripsPanel() {
   const visibleTrips = filter === "Aktywne" ? [] : trips;
 
   useEffect(() => {
+    let lastRaw: string | null | undefined;
+
+    // Wydajnosc: wyprawy (z trasami) parsujemy i normalizujemy tylko, gdy
+    // zapis sie zmienil, a z powrotem zapisujemy tylko po faktycznej migracji.
     const loadTrips = () => {
+      setActiveTrip(getActiveTrip());
+      const raw = localStorage.getItem(STORAGE_KEYS.trips);
+      if (raw === lastRaw) return;
+      lastRaw = raw;
+
       const rawTrips = getJson<Partial<FinishedTrip>[]>(STORAGE_KEYS.trips, []);
       const normalizedTrips = normalizeTrips(rawTrips);
+      const normalizedRaw = JSON.stringify(normalizedTrips);
 
-      migrateTripPhotosToIds(rawTrips, normalizedTrips);
-      setJson(STORAGE_KEYS.trips, normalizedTrips);
-      setActiveTrip(getActiveTrip());
+      if (normalizedRaw !== raw) {
+        migrateTripPhotosToIds(rawTrips, normalizedTrips);
+        setJson(STORAGE_KEYS.trips, normalizedTrips);
+        lastRaw = normalizedRaw;
+      }
       setTrips(normalizedTrips);
     };
 
     loadTrips();
 
-    const interval = setInterval(loadTrips, 2000);
-
-    return () => clearInterval(interval);
+    return subscribeStorageRefresh(loadTrips);
   }, []);
 
   const startTrip = () => {

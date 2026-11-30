@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
-import { savePlayer } from "./playerService";
+import { subscribeStorageRefresh } from "./useStorageRefresh";
 import { unlockAchievement } from "./achievements";
 import {
   getDiscoveredAreaKm2,
@@ -88,21 +88,24 @@ export function usePlayerStats() {
           level,
         });
 
-        await savePlayer(user.id);
       };
 
       await update();
 
-      const interval = setInterval(
-        update,
-        5000
-      );
-
-      return () =>
-        clearInterval(interval);
+      // Bez ciaglego odpytywania - odswiezenie po zmianie postepu.
+      cleanup = subscribeStorageRefresh(() => void update(), 15000);
     }
 
-    init();
+    let cleanup: (() => void) | undefined;
+    let cancelled = false;
+    void init().then(() => {
+      if (cancelled) cleanup?.();
+    });
+
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
   }, []);
 
   return stats;

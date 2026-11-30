@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { getDiscoveredAreaKm2 } from "../lib/explorationProgress";
 import { getJson, getNumber, STORAGE_KEYS } from "../lib/storage";
 import type { FinishedTrip } from "../lib/trips";
+import { subscribeStorageRefresh } from "../lib/useStorageRefresh";
 
 type Achievement = {
   id: string;
@@ -72,9 +73,7 @@ export default function AchievementsPanel() {
 
     update();
 
-    const interval = setInterval(update, 1000);
-
-    return () => clearInterval(interval);
+    return subscribeStorageRefresh(update);
   }, []);
 
   const unlockedIds = new Set(achievements.map((achievement) => achievement.id));

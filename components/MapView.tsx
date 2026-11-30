@@ -15,6 +15,7 @@ import { supabase } from "../lib/supabase";
 import { TILE_SIZE } from "../lib/tiles";
 import { ActiveTrip, finishActiveTrip, getActiveTrip } from "../lib/trips";
 import { useMotoQuestTracking } from "../lib/useMotoQuestTracking";
+import { subscribeStorageRefresh } from "../lib/useStorageRefresh";
 
 const MAP_STYLE =
   "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
@@ -45,6 +46,15 @@ type FogBoundaryEdge = {
 
 type FogTextureOffset = ScreenPoint;
 
+// Wydajnosc: dane mgly trzymamy poza stanem Reacta. Przesuwanie mapy nie
+// przerysowuje wtedy calego ekranu (HUD itd.), tylko oznacza plotno do odswiezenia.
+type FogStore = {
+  boundaryEdges: FogBoundaryEdge[];
+  revealTiles: FogRevealTile[];
+  textureOffset: FogTextureOffset;
+  notify: (() => void) | null;
+};
+
 export default function MapView({
   hasUnreadNotifications,
   onOpenNotifications,
@@ -56,12 +66,27 @@ export default function MapView({
   const discoveredTileIdsRef = useRef(new Set<string>());
   const suppressMapInteractionRef = useRef(false);
   const [activeTrip, setActiveTrip] = useState<ActiveTrip | null>(null);
-  const [fogBoundaryEdges, setFogBoundaryEdges] = useState<FogBoundaryEdge[]>([]);
-  const [fogRevealTiles, setFogRevealTiles] = useState<FogRevealTile[]>([]);
-  const [fogTextureOffset, setFogTextureOffset] = useState<FogTextureOffset>({
-    x: 0,
-    y: 0,
+  const fogStoreRef = useRef<FogStore>({
+    boundaryEdges: [],
+    revealTiles: [],
+    textureOffset: { x: 0, y: 0 },
+    notify: null,
   });
+  const fogSettersRef = useRef({
+    setFogBoundaryEdges: (edges: FogBoundaryEdge[]) => {
+      fogStoreRef.current.boundaryEdges = edges;
+      fogStoreRef.current.notify?.();
+    },
+    setFogRevealTiles: (tiles: FogRevealTile[]) => {
+      fogStoreRef.current.revealTiles = tiles;
+      fogStoreRef.current.notify?.();
+    },
+    setFogTextureOffset: (offset: FogTextureOffset) => {
+      fogStoreRef.current.textureOffset = offset;
+      fogStoreRef.current.notify?.();
+    },
+  });
+  const { setFogBoundaryEdges, setFogRevealTiles, setFogTextureOffset } = fogSettersRef.current;
   const [isFollowingUser, setIsFollowingUser] = useState(true);
   const [fogEnabled, setFogEnabled] = useState(true);
   const [labelsEnabled, setLabelsEnabled] = useState(true);
@@ -106,6 +131,11 @@ export default function MapView({
       center: [21.0122, 52.2297],
       container: mapContainer.current,
       style: cachedMapStyle(MAP_STYLE),
+      // Bateria/GPU: ekran OnePlus ma ~3x gestosc; 2x wyglada tak samo ostro,
+      // a GPU rysuje ok. 55% mniej pikseli.
+      pixelRatio: Math.min(window.devicePixelRatio || 1, isLowPowerDevice() ? 1.5 : 2),
+      refreshExpiredTiles: false,
+      maxTileCacheSize: 120,
       zoom: 13,
     });
 
@@ -133,9 +163,7 @@ export default function MapView({
 
     syncActiveTrip();
 
-    const interval = window.setInterval(syncActiveTrip, 1000);
-
-    return () => window.clearInterval(interval);
+    return subscribeStorageRefresh(syncActiveTrip, 2000);
   }, []);
 
   useEffect(() => {
@@ -352,10 +380,9 @@ export default function MapView({
       />
 
       {fogEnabled && <MapFogOverlay
-        boundaryEdges={fogBoundaryEdges}
-        revealTiles={fogRevealTiles}
-        textureOffset={fogTextureOffset}
+        fogStore={fogStoreRef}
         showBoundary={boundaryEnabled}
+        drift={!activeTrip}
       />}
 
       <MapHud
@@ -601,29 +628,25 @@ function updateFogOverlay(
 }
 
 function MapFogOverlay({
-  boundaryEdges,
-  revealTiles,
-  textureOffset,
+  drift,
+  fogStore,
   showBoundary,
 }: {
-  boundaryEdges: FogBoundaryEdge[];
-  revealTiles: FogRevealTile[];
-  textureOffset: FogTextureOffset;
+  drift: boolean;
+  fogStore: { current: FogStore };
   showBoundary: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const boundaryEdgesRef = useRef(boundaryEdges);
-  const revealTilesRef = useRef(revealTiles);
   const showBoundaryRef = useRef(showBoundary);
-  const textureOffsetRef = useRef(textureOffset);
+  const driftRef = useRef(drift);
+  const requestPaintRef = useRef<() => void>(() => {});
   const [fogTexture, setFogTexture] = useState<HTMLImageElement | null>(null);
 
   useEffect(() => {
-    boundaryEdgesRef.current = boundaryEdges;
-    revealTilesRef.current = revealTiles;
     showBoundaryRef.current = showBoundary;
-    textureOffsetRef.current = textureOffset;
-  }, [boundaryEdges, revealTiles, showBoundary, textureOffset]);
+    driftRef.current = drift;
+    requestPaintRef.current();
+  }, [drift, showBoundary]);
 
   useEffect(() => {
     const image = new Image();
@@ -647,10 +670,14 @@ function MapFogOverlay({
 
     const lowPower = isLowPowerDevice();
     const dpr = lowPower ? 0.55 : Math.min(1.15, window.devicePixelRatio || 1);
+    // Bateria: dryf mgly 4 kl./s (2 na slabszych telefonach), a podczas
+    // wyprawy wcale - plotno rysuje sie wtedy tylko, gdy mapa sie przesunie.
+    const driftFrameMs = lowPower ? 500 : 250;
     let animationFrame = 0;
-    let lastPaint = 0;
-    let canvasWidth = 0;
-    let canvasHeight = 0;
+    let driftTimer = 0;
+    // Czas animacji plynie tylko, gdy dryf jest wlaczony (brak skoku po wznowieniu).
+    let driftClock = 0;
+    let lastClockUpdate = performance.now();
 
     const resizeCanvasIfNeeded = () => {
       const rect = canvas.getBoundingClientRect();
@@ -662,44 +689,63 @@ function MapFogOverlay({
       if (canvas.width !== nextCanvasWidth || canvas.height !== nextCanvasHeight) {
         canvas.width = nextCanvasWidth;
         canvas.height = nextCanvasHeight;
-        canvasWidth = width;
-        canvasHeight = height;
         context.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
       return { height, width };
     };
 
-    const paint = (time: number) => {
-      const minFrameTime = lowPower ? 420 : 170;
+    const paint = () => {
+      animationFrame = 0;
+      const now = performance.now();
+      if (driftRef.current) driftClock += now - lastClockUpdate;
+      lastClockUpdate = now;
 
-      if (time - lastPaint < minFrameTime) {
-        animationFrame = window.requestAnimationFrame(paint);
-        return;
-      }
-
-      lastPaint = time;
       const { height, width } = resizeCanvasIfNeeded();
-      canvasWidth = width;
-      canvasHeight = height;
+      const store = fogStore.current;
       drawFogCanvas(
         context,
         fogTexture,
-        canvasWidth,
-        canvasHeight,
-        revealTilesRef.current,
-        showBoundaryRef.current ? boundaryEdgesRef.current : [],
-        textureOffsetRef.current,
-        time
+        width,
+        height,
+        store.revealTiles,
+        showBoundaryRef.current ? store.boundaryEdges : [],
+        store.textureOffset,
+        driftClock
       );
-      animationFrame = window.requestAnimationFrame(paint);
     };
 
-    resizeCanvasIfNeeded();
-    animationFrame = window.requestAnimationFrame(paint);
+    const requestPaint = () => {
+      if (!animationFrame) {
+        animationFrame = window.requestAnimationFrame(paint);
+      }
+    };
 
-    return () => window.cancelAnimationFrame(animationFrame);
-  }, [fogTexture]);
+    const scheduleDrift = () => {
+      window.clearTimeout(driftTimer);
+      driftTimer = window.setTimeout(() => {
+        if (driftRef.current && document.visibilityState === "visible") {
+          requestPaint();
+        }
+        scheduleDrift();
+      }, driftFrameMs);
+    };
+
+    requestPaintRef.current = requestPaint;
+    fogStore.current.notify = requestPaint;
+    resizeCanvasIfNeeded();
+    requestPaint();
+    scheduleDrift();
+
+    return () => {
+      window.cancelAnimationFrame(animationFrame);
+      window.clearTimeout(driftTimer);
+      if (fogStore.current.notify === requestPaint) {
+        fogStore.current.notify = null;
+      }
+      requestPaintRef.current = () => {};
+    };
+  }, [fogStore, fogTexture]);
 
   return (
     <canvas
@@ -811,13 +857,11 @@ function drawDiscoveryBoundary(
     return;
   }
 
+  // Poswiata bez shadowBlur (rozmycie jest bardzo drogie na Androidzie):
+  // kilka coraz wezszych, coraz jasniejszych linii daje podobny efekt.
   context.save();
   context.lineCap = "round";
   context.lineJoin = "round";
-  context.shadowBlur = 18;
-  context.shadowColor = "rgba(249, 115, 22, 0.9)";
-  context.strokeStyle = "rgba(249, 115, 22, 0.72)";
-  context.lineWidth = 5;
   context.beginPath();
 
   boundaryEdges.forEach((edge) => {
@@ -825,8 +869,15 @@ function drawDiscoveryBoundary(
     context.lineTo(edge.to.x, edge.to.y);
   });
 
+  context.strokeStyle = "rgba(249, 115, 22, 0.14)";
+  context.lineWidth = 16;
   context.stroke();
-  context.shadowBlur = 7;
+  context.strokeStyle = "rgba(249, 115, 22, 0.28)";
+  context.lineWidth = 9;
+  context.stroke();
+  context.strokeStyle = "rgba(249, 115, 22, 0.72)";
+  context.lineWidth = 5;
+  context.stroke();
   context.strokeStyle = "rgba(255, 186, 74, 0.95)";
   context.lineWidth = 2;
   context.stroke();

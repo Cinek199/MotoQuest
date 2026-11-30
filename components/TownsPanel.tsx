@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { subscribeStorageRefresh } from "../lib/useStorageRefresh";
 
 export default function TownsPanel() {
   const [towns, setTowns] = useState<string[]>([]);
@@ -16,9 +17,7 @@ export default function TownsPanel() {
 
     update();
 
-    const interval = setInterval(update, 1000);
-
-    return () => clearInterval(interval);
+    return subscribeStorageRefresh(update);
   }, []);
 
   const latestTowns = useMemo(() => towns.slice(-1), [towns]);

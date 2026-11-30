@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { Bike, getActiveBike } from "../lib/garage";
+import { subscribeStorageRefresh } from "../lib/useStorageRefresh";
 
 export default function BikeProfilePanel() {
   const [bike, setBike] = useState<Bike | null>(null);
@@ -14,9 +15,7 @@ export default function BikeProfilePanel() {
 
     loadBike();
 
-    const interval = setInterval(loadBike, 2000);
-
-    return () => clearInterval(interval);
+    return subscribeStorageRefresh(loadBike);
   }, []);
 
   return (
