@@ -1,5 +1,7 @@
 import { unlockAchievement } from "./achievements";
 import { calculateDistanceKm } from "./distance";
+import { autoBackupAfterTrip } from "./localBackend";
+import { stopNativeBackgroundTracking } from "./nativeAndroid";
 import { getJson, setJson, STORAGE_KEYS } from "./storage";
 
 export type TripRoutePoint = {
@@ -105,6 +107,9 @@ export function finishActiveTrip() {
 
   setJson(STORAGE_KEYS.trips, nextTrips);
   localStorage.removeItem(STORAGE_KEYS.activeTrip);
+  void stopNativeBackgroundTracking();
+  // Kopia zapasowa po kazdej wyprawie (Dokumenty/MotoQuest/auto, 5 ostatnich).
+  window.setTimeout(() => void autoBackupAfterTrip(), 1500);
   unlockTripAchievements(nextTrips, finishedTrip);
 
   return {

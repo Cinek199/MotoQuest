@@ -50,7 +50,7 @@ export default function CityMissionsPanel() {
 
     if (assignmentError) {
       console.error("Mission assignment error:", assignmentError);
-      setStatus("Uruchom migracje V5 w Supabase SQL Editor.");
+      setStatus("Nie udalo sie przydzielic misji.");
       return;
     }
 
@@ -58,7 +58,7 @@ export default function CityMissionsPanel() {
       .from("mq_mission_assignments")
       .select("mission_id")
       .eq("user_id", user.id);
-    const assignedIds = (assignments ?? []).map((row) => row.mission_id);
+    const assignedIds = (assignments ?? []).map((row: { mission_id: string }) => row.mission_id);
     const assignedQuery = assignedIds.length
       ? supabase.from("mq_city_missions").select("*").in("id", assignedIds)
       : Promise.resolve({ data: [] as CityMission[], error: null });
@@ -90,7 +90,7 @@ export default function CityMissionsPanel() {
     ].filter((mission) => mission.city_id === cityId);
     setMissions(all);
     setCompletedIds(
-      new Set((completionResult.data ?? []).map((row) => row.mission_id))
+      new Set((completionResult.data ?? []).map((row: { mission_id: string }) => row.mission_id))
     );
     setStatus("");
   }, []);
@@ -104,7 +104,7 @@ export default function CityMissionsPanel() {
         .order("name");
 
       if (error) {
-        setStatus("Uruchom migracje V5 w Supabase SQL Editor.");
+        setStatus("Nie udalo sie wczytac miast.");
         return;
       }
 
@@ -153,7 +153,7 @@ export default function CityMissionsPanel() {
         setStatus("Potwierdzanie miejsca...");
       }
 
-      const { data, error } = await supabase.functions.invoke<VerificationResult>(
+      const { data, error } = await supabase.functions.invoke(
         "verify-mission-photo",
         {
           body: {

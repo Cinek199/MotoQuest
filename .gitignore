@@ -43,3 +43,6 @@ next-env.d.ts
 moto.zip
 moto.zip
 *.zip
+
+# MotoQuest offline APK
+/release/

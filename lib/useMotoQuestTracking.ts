@@ -12,6 +12,7 @@ import {
   isNativeAndroid,
   type NativeLocationPoint,
   startNativeBackgroundTracking,
+  stopNativeBackgroundTracking,
 } from "./nativeAndroid";
 import { savePlayer } from "./playerService";
 import { getTownName } from "./reverseGeocode";
@@ -24,7 +25,7 @@ import {
   STORAGE_KEYS,
 } from "./storage";
 import { getTileId } from "./tiles";
-import { appendActiveTripPoint } from "./trips";
+import { appendActiveTripPoint, getActiveTrip } from "./trips";
 import { supabase } from "./supabase";
 
 type Position = {
@@ -127,6 +128,12 @@ export function useMotoQuestTracking({
       nativeSyncRunning = true;
 
       try {
+        // Usluga GPS w tle dziala tylko podczas swiadomie rozpoczetej wyprawy.
+        if (!getActiveTrip()) {
+          await stopNativeBackgroundTracking();
+          return;
+        }
+
         await startNativeBackgroundTracking();
         const points = await drainNativeLocations();
 
@@ -162,6 +169,9 @@ export function useMotoQuestTracking({
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("focus", handleVisibilityChange);
       cleanupCompass();
+      if (!getActiveTrip()) {
+        void stopNativeBackgroundTracking();
+      }
       if (markerAnimationRef.current !== null) window.cancelAnimationFrame(markerAnimationRef.current);
     };
   }, [addTileLayer, map]);
@@ -563,7 +573,7 @@ export function useMotoQuestTracking({
   };
 }
 
-function unlockDistanceAchievements(distanceKm: number) {
+export function unlockDistanceAchievements(distanceKm: number) {
   if (distanceKm >= 1) {
     unlockAchievement("distance-1", "Pierwszy kilometr", 100);
   }

@@ -1,5 +1,18 @@
 # Architektura MotoQuest
 
+> **Od wersji 2.0 (2026-11-30) aplikacja dziala offline na Androidzie.**
+> Supabase/Vercel nie sa uzywane: `lib/supabase.ts` eksportuje lokalny backend
+> `lib/localBackend.ts` (localStorage + pliki aplikacji), a APK zawiera statyczny
+> eksport z `out/`. Z internetu korzystaja tylko podklad mapy (CARTO) i nazwy
+> miejscowosci (Nominatim OSM) - oba bez kont. Ponizsze diagramy Supabase
+> opisuja wersje 1.4 i sa zachowane historycznie.
+>
+> Budowanie APK: `npm run android:build` = `scripts/build-android.ps1` (lustro na D:\MotoQuest-build,
+> bo F: to exFAT; next build -> prepare-android-web -> cap sync -> gradle release/debug -> `release/`).
+> Offline od 2.1: miejscowosci/wojewodztwa `lib/offlineGeo.ts`, cache mapy `lib/mapTileCache.ts`,
+> nagrywanie wyprawy poza mapa `lib/useTripRecorder.ts`, kopie `lib/localBackend.ts`.
+> Stary kod online: `archive/online-1.4/`.
+
 ## Warstwy
 
 ```mermaid

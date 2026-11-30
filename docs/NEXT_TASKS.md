@@ -407,3 +407,25 @@ Potwierdzic, ze Android APK/Capacitor poprawnie sledzi GPS, odkrywa kafelki i za
 - aplikacja resetuje wyprawe
 - GPS przestaje dzialac bez informacji dla uzytkownika
 - aplikacja crashuje po powrocie z tla
+
+## TASK-014: MotoQuest 2.0 offline Android
+
+- Status: IN_PROGRESS
+- Priorytet: HIGH
+- Zrodlo: Uzytkownik
+- Data dodania: 2026-11-30
+
+### Cel
+
+Gotowa aplikacja Android (OnePlus 8) bez serwerow, kont i PWA.
+
+### Kryteria ukonczenia
+
+- APK dziala bez Vercela i Supabase. (build: zobacz CHANGELOG 2.0)
+- Mapa, mgla, GPS, wyprawy, misje, garaz, profil, rekordy i kopia zapasowa dzialaja na telefonie.
+- Usluga GPS w tle tylko podczas aktywnej wyprawy (polaczone z TASK-013).
+
+### Notatki
+
+- Fizyczny test na OnePlus 8 wymagany przed zmiana statusu na DONE.
+

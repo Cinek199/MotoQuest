@@ -1,3 +1,28 @@
+# 2.1 - Offline: trasa, kopie, mapa i porzadki - 2026-11-30
+
+- Wyprawa nagrywa sie takze poza ekranem Mapa (`lib/useTripRecorder.ts`): GPS, dystans, kafelki, miejscowosci, punkty z uslugi Android.
+- Miejscowosci i wojewodztwa liczone offline (`lib/offlineGeo.ts`, `public/geo/towns.txt` z GeoNames CC-BY 4.0, `public/geo/voivodeships.json` z ppatrzyk/polska-geojson). Brak zapytan do Nominatim.
+- Trwaly cache podkladu mapy (`lib/mapTileCache.ts`, protokol `mqcache://` + Cache Storage, limit 25 000 wpisow).
+- Automatyczna kopia danych po kazdej wyprawie (Dokumenty/MotoQuest/auto, 5 ostatnich); reczna pelna kopia zawiera zdjecia.
+- Ekran nie gasnie tylko podczas aktywnej wyprawy (natywne `setKeepScreenOn` + Wake Lock).
+- Podpis release wlasnym kluczem spoza repo (`scripts/create-release-key.ps1`, `%USERPROFILE%/MotoQuest-klucz`); `scripts/build-android.ps1` buduje release, gdy klucz istnieje.
+- Nieuzywany kod online (auth, ranking, chmura, Supabase, PWA, stare APK) przeniesiony do `archive/online-1.4/`; usunieto pakiety @supabase/* i next-pwa.
+- versionCode 7, versionName 2.1.
+
+# 2.0 - Offline Android (bez serwerow i kont) - 2026-11-30
+
+- APK zawiera cala aplikacje (statyczny eksport Next.js w `out/`), nie laduje juz motoquest.vercel.app.
+- Supabase zastapiony lokalnym backendem `lib/localBackend.ts` o tym samym API (auth/from/rpc/storage/functions); `lib/supabase.ts` eksportuje ten backend.
+- Postep, profil, garaz, wyprawy, misje i odznaki sa zapisywane tylko w telefonie (klucze `mq_*` bez zmian, tabele lokalne `mq_local_db:*`).
+- Zdjecia (avatar, motocykle, wyprawy, misje) sa zmniejszane i zapisywane w plikach aplikacji (@capacitor/filesystem).
+- Misje miejskie: 80 miast i pule misji generowane lokalnie (`lib/localSeedCities.ts`), weryfikacja GPS w telefonie zamiast Edge Function.
+- Ranking zastapiony panelem Rekordy osobiste (`components/PersonalRecordsPanel.tsx`).
+- Panel chmury zastapiony Kopia zapasowa - eksport/import JSON do Dokumenty/MotoQuest (`components/BackupPanel.tsx`).
+- Usunieto z UI logowanie/rejestracje/wylogowanie (pliki auth zostaja w repo, nieuzywane).
+- Wylaczono PWA/Service Worker.
+- Android GPS: usluga w tle startuje tylko przy aktywnej wyprawie, zatrzymuje sie po jej zakonczeniu (z mapy i z panelu wypraw), START_NOT_STICKY + stopSelf w onTaskRemoved, natywna prosba o uprawnienia lokalizacji.
+- versionCode 6, versionName 2.0.
+
 # 1.4 - Android map performance fix - 2026-06-23
 
 - Zoptymalizowano ekran mapy pod slabsze telefony Android, w tym Huawei P20 Lite.

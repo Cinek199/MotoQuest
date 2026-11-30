@@ -65,7 +65,7 @@ export default function SpecialBadgesPanel() {
 
       setBadges((allBadgesResponse.data ?? []) as Badge[]);
       setCompletedBadgeIds(
-        (badgeLinks.data ?? []).map((item) => String(item.badge_id))
+        (badgeLinks.data ?? []).map((item: { badge_id: string }) => String(item.badge_id))
       );
       setCompletedCities(cityLinks.data?.length ?? 0);
       setIsLoading(false);

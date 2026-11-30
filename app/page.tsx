@@ -5,10 +5,10 @@ import { useEffect, useState } from "react";
 import AchievementsPanel from "../components/AchievementsPanel";
 import BikeProfilePanel from "../components/BikeProfilePanel";
 import CityMissionsPanel from "../components/CityMissionsPanel";
-import CloudStatusPanel from "../components/CloudStatusPanel";
+import BackupPanel from "../components/BackupPanel";
 import DevRuntimeGuard from "../components/DevRuntimeGuard";
 import GaragePanel from "../components/GaragePanel";
-import LeaderboardPanel from "../components/LeaderboardPanel";
+import PersonalRecordsPanel from "../components/PersonalRecordsPanel";
 import MapView from "../components/MapView";
 import NotificationsPanel from "../components/NotificationsPanel";
 import PlayerProfilePanel from "../components/PlayerProfilePanel";
@@ -25,6 +25,9 @@ import { getUnreadNotificationsCount } from "../lib/notifications";
 import { loadPlayer } from "../lib/playerService";
 import { usePlayerStats } from "../lib/usePlayerStats";
 import { useScreenWakeLock } from "../lib/useScreenWakeLock";
+import { setNativeKeepScreenOn } from "../lib/nativeAndroid";
+import { getActiveTrip } from "../lib/trips";
+import { useTripRecorder } from "../lib/useTripRecorder";
 
 type TabId = "map" | "trips" | "profile" | "garage" | "tasks" | "ranking" | "settings" | "achievements" | "notifications";
 
@@ -37,7 +40,7 @@ const tabs: Array<{
   { id: "profile", label: "Profil" },
   { id: "garage", label: "Garaz" },
   { id: "tasks", label: "Zadania" },
-  { id: "ranking", label: "Ranking" },
+  { id: "ranking", label: "Rekordy" },
 ];
 
 export default function Home() {
@@ -49,7 +52,23 @@ export default function Home() {
   const [progress, setProgress] = useState(0);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
 
-  useScreenWakeLock(!showSplash);
+  const [tripActive, setTripActive] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setTripActive(Boolean(getActiveTrip()));
+    sync();
+    const interval = window.setInterval(sync, 2000);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  // Ekran nie gasnie tylko podczas aktywnej wyprawy (oszczednosc baterii).
+  useScreenWakeLock(!showSplash && tripActive);
+
+  useEffect(() => {
+    void setNativeKeepScreenOn(tripActive);
+  }, [tripActive]);
+  // Wyprawa nagrywa sie tez poza ekranem mapy.
+  useTripRecorder(!showSplash && activeTab !== "map");
 
   useEffect(() => {
     const requestedTab = window.location.hash.slice(1) as TabId;
@@ -60,7 +79,7 @@ export default function Home() {
     }
 
     async function init() {
-      setLoadingStatus("Logowanie...");
+      setLoadingStatus("Wczytywanie profilu...");
       setProgress(25);
 
       await new Promise((resolve) => setTimeout(resolve, 800));
@@ -72,7 +91,7 @@ export default function Home() {
         return;
       }
 
-      setLoadingStatus("Pobieranie postepu...");
+      setLoadingStatus("Wczytywanie postepu...");
       setProgress(50);
 
       try {
@@ -174,15 +193,15 @@ export default function Home() {
             <PlayerProfilePanel stats={stats} />
             <SpecialBadgesPanel />
             <XPBar xp={stats.xp} />
-            <CloudStatusPanel />
+            <BackupPanel />
             <button type="button" className="mq-panel-link" onClick={() => setActiveTab("achievements")}>Zobacz wszystkie osiagniecia</button>
           </section>
         )}
 
         {activeTab === "ranking" && (
           <section className="mq-screen mq-screen-safe space-y-3">
-            <ScreenHeader title="Ranking" />
-            <LeaderboardPanel />
+            <ScreenHeader title="Rekordy" />
+            <PersonalRecordsPanel />
           </section>
         )}
 

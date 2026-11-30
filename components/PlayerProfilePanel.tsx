@@ -55,7 +55,7 @@ export default function PlayerProfilePanel({
         await loadPlayer(user.id);
       } catch (error) {
         console.error("Load player after login error:", error);
-        setStatus("Nie udalo sie pobrac postepu z chmury");
+        setStatus("Nie udalo sie wczytac postepu");
       }
 
       const { data, error } = await supabase
@@ -117,7 +117,6 @@ export default function PlayerProfilePanel({
   const lastTrip = trips[0] ?? null;
   const xpInLevel = stats.xp % 1000;
   const xpToNextLevel = Math.max(0, 1000 - xpInLevel);
-  const androidApkHref = "/downloads/motoquest-android-latest.apk";
 
   if (!isLoggedIn) {
     return (
@@ -212,7 +211,7 @@ export default function PlayerProfilePanel({
         .upload(fileName, file);
 
       if (error) {
-        setStatus("Nie udalo sie wyslac avatara. Sprawdz bucket avatars.");
+        setStatus("Nie udalo sie zapisac avatara.");
         return;
       }
 
@@ -356,22 +355,13 @@ export default function PlayerProfilePanel({
         </a>
         <a href="/#ranking" className="mq-profile-shortcut-card">
           <span className="mq-profile-shortcut-icon">R</span>
-          <strong>Ranking</strong>
-          <small>Porownaj odkryty obszar</small>
+          <strong>Rekordy</strong>
+          <small>Twoje najlepsze wyniki</small>
         </a>
         <a href="/#settings" className="mq-profile-shortcut-card">
           <span className="mq-profile-shortcut-icon">U</span>
           <strong>Ustawienia</strong>
-          <small>Konto, nick i preferencje</small>
-        </a>
-        <a
-          href={androidApkHref}
-          download="motoquest-android-latest.apk"
-          className="mq-profile-shortcut-card"
-        >
-          <span className="mq-profile-shortcut-icon">APK</span>
-          <strong>Pobierz APK</strong>
-          <small>Najnowsza wersja Android do instalacji</small>
+          <small>Nick i preferencje</small>
         </a>
       </div>
 

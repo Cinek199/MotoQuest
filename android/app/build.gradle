@@ -1,5 +1,13 @@
 apply plugin: 'com.android.application'
 
+// Klucz podpisu release trzymany POZA repo (scripts/create-release-key.ps1).
+// Domyslnie %USERPROFILE%\MotoQuest-klucz\keystore.properties, albo zmienna MQ_KEYSTORE_PROPERTIES.
+def mqKeystorePropsFile = file(System.getenv("MQ_KEYSTORE_PROPERTIES") ?: "${System.getProperty('user.home')}/MotoQuest-klucz/keystore.properties")
+def mqKeystoreProps = new Properties()
+if (mqKeystorePropsFile.exists()) {
+    mqKeystorePropsFile.withInputStream { mqKeystoreProps.load(it) }
+}
+
 android {
     namespace "pl.motoquest.app"
     compileSdk rootProject.ext.compileSdkVersion
@@ -7,8 +15,8 @@ android {
         applicationId "pl.motoquest.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 5
-        versionName "1.4"
+        versionCode 7
+        versionName "2.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +24,21 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (mqKeystorePropsFile.exists()) {
+            release {
+                storeFile file(mqKeystoreProps['storeFile'])
+                storePassword mqKeystoreProps['storePassword']
+                keyAlias mqKeystoreProps['keyAlias']
+                keyPassword mqKeystoreProps['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
+            if (mqKeystorePropsFile.exists()) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

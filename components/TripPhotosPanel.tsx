@@ -38,7 +38,7 @@ export default function TripPhotosPanel({ tripId }: { tripId: string }) {
 
       if (error) {
         setErrorMessage(
-          "Nie udalo sie wyslac zdjecia. Sprawdz bucket trip-photos w Supabase."
+          "Nie udalo sie zapisac zdjecia w telefonie."
         );
         return;
       }

@@ -1,45 +1,25 @@
+import { findTownOffline } from "./offlineGeo";
+
+// Offline: nazwa miejscowosci z danych wbudowanych w aplikacje (GeoNames).
 let lastTown = "";
 let lastLookup = 0;
+let lastLat = 0;
+let lastLon = 0;
 
-export async function getTownName(
-  lat: number,
-  lon: number
-) {
+export async function getTownName(lat: number, lon: number) {
   const now = Date.now();
+  const moved = Math.abs(lat - lastLat) + Math.abs(lon - lastLon) > 0.002;
 
-  if (
-    lastTown &&
-    now - lastLookup < 30000
-  ) {
+  if (lastTown && now - lastLookup < 5000 && !moved) {
     return lastTown;
   }
 
   try {
-    const response = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`,
-      {
-        headers: {
-          "Accept-Language": "pl",
-        },
-      }
-    );
-
-    if (!response.ok) {
-      return lastTown || "Nieznana";
-    }
-
-    const data = await response.json();
-
-    const town =
-      data.address?.city ||
-      data.address?.town ||
-      data.address?.village ||
-      data.address?.municipality ||
-      "Nieznana";
-
+    const town = (await findTownOffline(lat, lon)) || "Nieznana";
     lastTown = town;
     lastLookup = now;
-
+    lastLat = lat;
+    lastLon = lon;
     return town;
   } catch {
     return lastTown || "Nieznana";

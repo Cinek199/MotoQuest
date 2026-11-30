@@ -73,7 +73,14 @@ public class BackgroundLocationService extends Service implements LocationListen
                 : 0
         );
         startLocationUpdates();
-        return START_STICKY;
+        return START_NOT_STICKY;
+    }
+
+    @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        // Zamkniecie aplikacji z listy ostatnich konczy sledzenie w tle.
+        stopSelf();
+        super.onTaskRemoved(rootIntent);
     }
 
     private void startLocationUpdates() {

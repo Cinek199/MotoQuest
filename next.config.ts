@@ -1,21 +1,20 @@
 import type { NextConfig } from "next";
 
-const withPWA = require("next-pwa")({
-  dest: "public",
-  register: true,
-  skipWaiting: true,
-
-  disable:
-    process.env.NODE_ENV ===
-    "development",
-});
-
+// MotoQuest offline: cala aplikacja jest eksportowana statycznie do `out/`
+// i pakowana w APK (Capacitor). Bez PWA, bez serwera.
 const nextConfig: NextConfig = {
+  output: "export",
+  images: {
+    unoptimized: true,
+  },
   eslint: {
     ignoreDuringBuilds: true,
   },
+  // Dysk F: (exFAT) zwraca EISDIR przy readlink - wylaczamy rozwiazywanie symlinkow.
+  webpack: (config) => {
+    config.resolve.symlinks = false;
+    return config;
+  },
 };
 
-export default withPWA(
-  nextConfig
-);
+export default nextConfig;

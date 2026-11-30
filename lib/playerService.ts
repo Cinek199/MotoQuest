@@ -1,5 +1,3 @@
-import { supabase } from "./supabase";
-
 type Achievement = {
   id?: string;
   xp?: number;
@@ -162,76 +160,17 @@ export function mergeProgress(
   };
 }
 
-async function saveProgressToCloud(userId: string, progress: PlayerProgress) {
-  const { error } = await supabase.from("player_progress").upsert(
-    {
-      user_id: userId,
-      tiles: progress.tiles,
-      towns: progress.towns,
-      achievements: progress.achievements,
-      trips: progress.trips,
-      distance_km: progress.distance_km,
-      xp: progress.xp,
-      level: progress.level,
-      garage: progress.garage,
-      active_bike_id: progress.active_bike_id,
-      updated_at: new Date().toISOString(),
-    },
-    {
-      onConflict: "user_id",
-    }
-  );
-
-  if (error) {
-    console.error("Save player progress error:", error);
-    throw error;
-  }
+// Tryb offline: postep zyje tylko w telefonie (klucze mq_*).
+export async function savePlayer(_userId?: string) {
+  return getLocalProgress();
 }
 
-export async function savePlayer(userId: string) {
-  const progress = getLocalProgress();
-  await saveProgressToCloud(userId, progress);
-  return progress;
-}
-
-export async function loadPlayer(userId: string) {
-  const { data, error } = await supabase
-    .from("player_progress")
-    .select("tiles, towns, achievements, trips, distance_km, xp, level, garage, active_bike_id")
-    .eq("user_id", userId)
-    .maybeSingle();
-
-  if (error) {
-    console.error("Load player progress error:", error);
-    throw error;
-  }
-
+export async function loadPlayer(_userId?: string) {
   const localProgress = getLocalProgress();
-
-  if (!data) {
-    await saveProgressToCloud(userId, localProgress);
-    return localProgress;
-  }
-
-  const cloudProgress: PlayerProgress = {
-    tiles: Array.isArray(data.tiles) ? data.tiles : [],
-    towns: Array.isArray(data.towns) ? data.towns : [],
-    achievements: Array.isArray(data.achievements) ? data.achievements : [],
-    trips: Array.isArray(data.trips) ? data.trips : [],
-    distance_km: Number(data.distance_km || 0),
-    xp: Number(data.xp || 0),
-    level: Number(data.level || 1),
-    garage: Array.isArray(data.garage) ? data.garage : [],
-    active_bike_id: typeof data.active_bike_id === "string" ? data.active_bike_id : null,
-  };
-
-  const mergedProgress = mergeProgress(localProgress, cloudProgress);
-
-  saveLocalProgress(mergedProgress);
-  await saveProgressToCloud(userId, mergedProgress);
+  saveLocalProgress(localProgress);
 
   window.dispatchEvent(new Event("motoquest-progress-updated"));
   window.dispatchEvent(new Event("storage"));
 
-  return mergedProgress;
+  return localProgress;
 }

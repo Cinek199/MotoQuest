@@ -9,6 +9,7 @@ import {
   enterNativePictureInPicture,
   isNativeAndroid,
 } from "../lib/nativeAndroid";
+import { cachedMapStyle } from "../lib/mapTileCache";
 import { savePlayer } from "../lib/playerService";
 import { supabase } from "../lib/supabase";
 import { TILE_SIZE } from "../lib/tiles";
@@ -104,7 +105,7 @@ export default function MapView({
     const nextMap = new maplibregl.Map({
       center: [21.0122, 52.2297],
       container: mapContainer.current,
-      style: MAP_STYLE,
+      style: cachedMapStyle(MAP_STYLE),
       zoom: 13,
     });
 

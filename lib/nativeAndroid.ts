@@ -13,6 +13,7 @@ type MotoQuestNativePlugin = {
   drainLocations(): Promise<{ points: NativeLocationPoint[] }>;
   enterPictureInPicture(): Promise<void>;
   startBackgroundTracking(): Promise<void>;
+  setKeepScreenOn(options: { enabled: boolean }): Promise<void>;
   stopBackgroundTracking(): Promise<void>;
 };
 
@@ -30,6 +31,34 @@ export async function startNativeBackgroundTracking() {
   }
 
   await MotoQuestNative.startBackgroundTracking();
+  return true;
+}
+
+export async function setNativeKeepScreenOn(enabled: boolean) {
+  if (!isNativeAndroid()) {
+    return false;
+  }
+
+  try {
+    await MotoQuestNative.setKeepScreenOn({ enabled });
+  } catch (error) {
+    console.error("Keep screen on error:", error);
+  }
+
+  return true;
+}
+
+export async function stopNativeBackgroundTracking() {
+  if (!isNativeAndroid()) {
+    return false;
+  }
+
+  try {
+    await MotoQuestNative.stopBackgroundTracking();
+  } catch (error) {
+    console.error("Native background tracking stop error:", error);
+  }
+
   return true;
 }
 

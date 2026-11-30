@@ -102,7 +102,7 @@ export default function GaragePanel() {
         .upload(fileName, file);
 
       if (error) {
-        setPhotoError("Nie udalo sie wyslac zdjecia. Sprawdz bucket bike-photos.");
+        setPhotoError("Nie udalo sie zapisac zdjecia.");
         return;
       }
 

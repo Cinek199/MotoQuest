@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { getProfile, saveProfile } from "../lib/profile";
@@ -113,8 +112,8 @@ export default function SettingsPanel() {
           <span className="mq-profile-eyebrow">Ustawienia konta</span>
           <h2>Centrum kontroli MotoQuest</h2>
           <p>
-            Tutaj zarzadzasz tozsamoscia kierowcy, preferencjami i dostepem do
-            chmury.
+            Tutaj zarzadzasz tozsamoscia kierowcy i preferencjami. Wszystkie
+            dane sa zapisane w tym telefonie.
           </p>
         </div>
       </div>
@@ -126,7 +125,7 @@ export default function SettingsPanel() {
         </div>
 
         <div className="mq-settings-nick">
-          <label htmlFor="settings-nickname">Jak bedziesz widoczny w rankingach</label>
+          <label htmlFor="settings-nickname">Jak bedziesz widoczny w aplikacji</label>
           <div className="mq-settings-nick-row">
             <input
               id="settings-nickname"
@@ -177,30 +176,7 @@ export default function SettingsPanel() {
         </div>
       ) : null}
 
-      <div className="mq-settings-group">
-        <div className="mq-settings-group-head">
-          <span className="mq-profile-eyebrow">Konto</span>
-          <h3>Dostep i bezpieczenstwo</h3>
-        </div>
-
-        <div className="mq-settings-actions">
-          <Link href="/login" className="mq-setting-link">
-            Zaloguj sie lub zmien konto
-          </Link>
-          <button
-            type="button"
-            className="mq-setting-link danger"
-            onClick={async () => {
-              await supabase.auth.signOut();
-              location.href = "/login";
-            }}
-          >
-            Wyloguj sie
-          </button>
-        </div>
-      </div>
-
-      <div className="mq-settings-version">MotoQuest 1.4</div>
+      <div className="mq-settings-version">MotoQuest 2.1 offline</div>
     </section>
   );
 }
