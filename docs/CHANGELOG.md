@@ -1,3 +1,15 @@
+# 2.6 - Przeglad wygladu - 2026-11-30
+
+- Mapa: "Start jazdy" nad dolnym menu (pion), "Szukam GPS..." do zlapania pozycji; wskaznik GPS liczony z pozycji (wczesniej porownanie z "Ladowanie..." dawalo zielony GPS przed fixem i szary na wsi bez miejscowosci).
+- Dolne menu: 3 zakladki rowno na cala szerokosc; w poziomie 3 + przycisk chowania.
+- Profil: usuniete powtorzenia (drugi pasek XP, skrot Ranking, drugi przycisk osiagniec) i nieosiagalne odznaki misji miejskich.
+- Ranking: zwarty naglowek, wiersze w jednej linii z wynikiem po prawej, przyciski karty obok siebie, km2 -> km².
+- Ustawienia: mniejszy naglowek; przelaczniki naprawde dzialaja (Powiadomienia o osiagnieciach, Ruchoma mgla = dryf, Nie wygaszaj podczas jazdy).
+- Osiagniecia i Powiadomienia: przycisk powrotu.
+- Polskie znaki w tekstach interfejsu (ok. 110 tekstow).
+- Naprawiono porownywanie nazw wojewodztw z "l": Lodzkie nie zaliczalo sie na Mapie Polski ani w licznikach kafelkow (NFD nie rozklada "l").
+- versionCode 12, versionName 2.6.
+
 # 2.5 - Znajomi (karty postepu), odkrywanie zawsze wlaczone - 2026-11-30
 
 - Karty postepu (`lib/progressCard.ts`): plik z nickiem, statystykami i kafelkami (gzip), wysylany przez systemowe "Udostepnij" (@capacitor/share). Wczytanie karty znajomego z pliku. Znajomi w `mq_friends` (bigStore, kopia zapasowa).

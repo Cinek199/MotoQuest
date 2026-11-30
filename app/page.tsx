@@ -15,11 +15,9 @@ import NotificationsPanel from "../components/NotificationsPanel";
 import PlayerProfilePanel from "../components/PlayerProfilePanel";
 import PolandMap from "../components/PolandMap";
 import SplashScreen from "../components/SplashScreen";
-import SpecialBadgesPanel from "../components/SpecialBadgesPanel";
 import SettingsPanel from "../components/SettingsPanel";
 import TownsPanel from "../components/TownsPanel";
 import TripsPanel from "../components/TripsPanel";
-import XPBar from "../components/XPBar";
 
 import { signInAnonymously } from "../lib/auth";
 import { initBigStore } from "../lib/bigStore";
@@ -50,7 +48,7 @@ export default function Page() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    installErrorLog("2.5");
+    installErrorLog("2.6");
     void initBigStore().then(() => {
       setReady(true);
       // Automatyczna kopia raz na dobe (oprocz kopii po kazdej wyprawie).
@@ -83,7 +81,7 @@ function Home() {
   useEffect(() => {
     const onError = () =>
       setStorageError(
-        "Nie udalo sie zapisac danych w telefonie. Zrob kopie zapasowa w Profilu i sprawdz wolne miejsce."
+        "Nie udało się zapisać danych w telefonie. Zrób kopię zapasową w Profilu i sprawdź wolne miejsce."
       );
     window.addEventListener("mq-storage-error", onError);
     return () => window.removeEventListener("mq-storage-error", onError);
@@ -97,11 +95,13 @@ function Home() {
   }, []);
 
   // Ekran nie gasnie tylko podczas aktywnej wyprawy (oszczednosc baterii).
-  useScreenWakeLock(!showSplash && tripActive);
+  // Ustawienia -> "Nie wygaszaj podczas jazdy" (domyslnie wlaczone).
+  const keepAwake = tripActive && (typeof window === "undefined" || localStorage.getItem("mq-setting-wake") !== "0");
+  useScreenWakeLock(!showSplash && keepAwake);
 
   useEffect(() => {
-    void setNativeKeepScreenOn(tripActive);
-  }, [tripActive]);
+    void setNativeKeepScreenOn(keepAwake);
+  }, [keepAwake]);
   // Wyprawa nagrywa sie tez poza ekranem mapy.
   useTripRecorder(!showSplash && activeTab !== "map");
 
@@ -124,7 +124,7 @@ function Home() {
         return;
       }
 
-      setLoadingStatus("Wczytywanie postepu...");
+      setLoadingStatus("Wczytywanie postępu...");
       setProgress(50);
 
       try {
@@ -133,7 +133,7 @@ function Home() {
         console.error("Initial player load error:", error);
       }
 
-      setLoadingStatus("Ladowanie MotoQuest...");
+      setLoadingStatus("Ładowanie MotoQuest...");
       setProgress(100);
 
       setShowSplash(false);
@@ -224,16 +224,16 @@ function Home() {
 
         {activeTab === "achievements" && (
           <section className="mq-screen mq-screen-safe space-y-3">
-            <ScreenHeader title="Odznaki" />
-            <CollapsibleSection title="Osiagniecia i wyzwania"><AchievementsPanel /></CollapsibleSection>
+            <ScreenHeader title="Osiągnięcia" back onAction={() => setActiveTab("profile")} />
+            <CollapsibleSection title="Osiągnięcia i wyzwania"><AchievementsPanel /></CollapsibleSection>
             <CollapsibleSection title="Mapa Polski"><PolandMap /></CollapsibleSection>
-            <CollapsibleSection title="Odkrycia miejscowosci"><TownsPanel /></CollapsibleSection>
+            <CollapsibleSection title="Odkrycia miejscowości"><TownsPanel /></CollapsibleSection>
           </section>
         )}
 
         {activeTab === "garage" && (
           <section className="mq-screen mq-screen-safe space-y-3">
-            <ScreenHeader title="Garaz" />
+            <ScreenHeader title="Garaż" />
             <div className="grid gap-3">
               <GaragePanel />
               <BikeProfilePanel />
@@ -245,10 +245,7 @@ function Home() {
           <section className="mq-screen mq-screen-safe space-y-3">
             <ScreenHeader title="Profil" action="gear" onAction={() => setActiveTab("settings")} />
             <PlayerProfilePanel stats={stats} />
-            <SpecialBadgesPanel />
-            <XPBar xp={stats.xp} />
             <BackupPanel />
-            <button type="button" className="mq-panel-link" onClick={() => setActiveTab("achievements")}>Zobacz wszystkie osiagniecia</button>
           </section>
         )}
 
@@ -269,7 +266,7 @@ function Home() {
 
         {activeTab === "notifications" && (
           <section className="mq-screen mq-screen-safe space-y-3">
-            <ScreenHeader title="Powiadomienia" />
+            <ScreenHeader title="Powiadomienia" back onAction={() => setActiveTab("map")} />
             <NotificationsPanel />
           </section>
         )}
@@ -295,7 +292,7 @@ function ScreenHeader({
     <header className="mq-screen-header grid h-14 grid-cols-[44px_1fr_44px] items-center">
       <button
         type="button"
-        aria-label={back ? "Wroc" : "Menu"}
+        aria-label={back ? "Wróć" : "Menu"}
         onClick={back ? onAction : undefined}
         className={["flex h-10 w-10 items-center justify-center rounded-2xl text-zinc-300", back ? "mq-screen-back" : ""].join(" ")}
       >
@@ -360,7 +357,7 @@ function BottomNavigation({
     <>
       <button
         type="button"
-        aria-label="Pokaz menu"
+        aria-label="Pokaż menu"
         onClick={() => setIsLandscapeNavOpen(true)}
         className={[
           "mq-landscape-menu-toggle fixed z-50",
@@ -381,7 +378,7 @@ function BottomNavigation({
         ].join(" ")}
       >
         <div className="mq-bottom-nav-inner">
-        <div className="mq-bottom-nav-grid grid grid-cols-6">
+        <div className="mq-bottom-nav-grid grid grid-cols-3">
           {tabs.map((tab) => {
             const selected = activeTab === tab.id;
 

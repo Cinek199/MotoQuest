@@ -37,7 +37,7 @@ export default function TownsPanel() {
               Odkrycia
             </div>
             <h2 className="mt-1 text-2xl font-black text-white">
-              Miejscowosci
+              Miejscowości
             </h2>
             <p className="mt-1 text-sm font-semibold text-zinc-400">
               Lista miejsc odwiedzonych podczas jazdy.
@@ -105,10 +105,10 @@ export default function TownsPanel() {
                 0
               </div>
               <div className="mt-4 text-lg font-black text-white">
-                Brak odkrytych miejscowosci
+                Brak odkrytych miejscowości
               </div>
               <p className="mt-1 text-sm font-semibold text-zinc-500">
-                Rusz w trase, a odwiedzone miejsca pojawia sie tutaj.
+                Rusz w trasę, a odwiedzone miejsca pojawią się tutaj.
               </p>
             </div>
           )}

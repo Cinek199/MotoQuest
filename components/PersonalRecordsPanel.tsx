@@ -58,21 +58,21 @@ function buildRecords(): { records: RecordItem[]; totals: RecordItem[] } {
   );
 
   const records: RecordItem[] = [
-    { id: "longest", label: "Najdluzsza wyprawa", value: formatKm(longest.value), detail: tripLabel(longest.trip) },
-    { id: "duration", label: "Najdluzej w siodle", value: formatMinutes(duration.value), detail: tripLabel(duration.trip) },
-    { id: "vmax", label: "Predkosc maksymalna", value: `${Math.round(vmax.value)} km/h`, detail: tripLabel(vmax.trip) },
-    { id: "avg", label: "Najlepsza srednia", value: `${Math.round(avg.value)} km/h`, detail: tripLabel(avg.trip) },
-    { id: "tiles", label: "Najwiecej kafelkow", value: `${topTiles.value}`, detail: tripLabel(topTiles.trip) },
-    { id: "towns", label: "Najwiecej miejscowosci", value: `${topTowns.value}`, detail: tripLabel(topTowns.trip) },
-    { id: "xp", label: "Najwiecej XP w wyprawie", value: `${topXp.value} XP`, detail: tripLabel(topXp.trip) },
+    { id: "longest", label: "Najdłuższa wyprawa", value: formatKm(longest.value), detail: tripLabel(longest.trip) },
+    { id: "duration", label: "Najdłużej w siodle", value: formatMinutes(duration.value), detail: tripLabel(duration.trip) },
+    { id: "vmax", label: "Prędkość maksymalna", value: `${Math.round(vmax.value)} km/h`, detail: tripLabel(vmax.trip) },
+    { id: "avg", label: "Najlepsza średnia", value: `${Math.round(avg.value)} km/h`, detail: tripLabel(avg.trip) },
+    { id: "tiles", label: "Najwięcej kafelków", value: `${topTiles.value}`, detail: tripLabel(topTiles.trip) },
+    { id: "towns", label: "Najwięcej miejscowości", value: `${topTowns.value}`, detail: tripLabel(topTowns.trip) },
+    { id: "xp", label: "Najwięcej XP w wyprawie", value: `${topXp.value} XP`, detail: tripLabel(topXp.trip) },
   ];
 
   const area = getDiscoveredAreaKm2(tiles.length);
   const totals: RecordItem[] = [
     { id: "trips", label: "Wyprawy", value: `${trips.length}`, detail: "zapisane" },
     { id: "distance", label: "Dystans", value: formatKm(distance), detail: "lacznie" },
-    { id: "area", label: "Obszar", value: area < 10 ? `${area.toFixed(1)} km2` : `${Math.round(area)} km2`, detail: `${tiles.length} kafelkow` },
-    { id: "townsTotal", label: "Miejscowosci", value: `${towns.length}`, detail: "odkryte" },
+    { id: "area", label: "Obszar", value: area < 10 ? `${area.toFixed(1)} km²` : `${Math.round(area)} km²`, detail: `${tiles.length} kafelków` },
+    { id: "townsTotal", label: "Miejscowości", value: `${towns.length}`, detail: "odkryte" },
   ];
 
   return { records, totals };
@@ -93,7 +93,7 @@ export default function PersonalRecordsPanel() {
   }, []);
 
   if (!data) {
-    return <div className="mq-ranking-premium-empty">Ladowanie rekordow...</div>;
+    return <div className="mq-ranking-premium-empty">Ładowanie rekordów...</div>;
   }
 
   const podium = data.totals.slice(0, 3);

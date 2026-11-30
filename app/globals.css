@@ -3154,3 +3154,130 @@ textarea::placeholder {
     grid-row: span 2;
   }
 }
+
+/* ===================== MotoQuest 2.6 - przeglad ukladu ===================== */
+
+/* Start jazdy nad dolnym menu (w pionie) i przy dolnej krawedzi (w poziomie). */
+.mq-start-ride {
+  bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + 6px);
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .mq-start-ride {
+    bottom: max(0.6rem, env(safe-area-inset-bottom));
+  }
+
+  /* Menu w poziomie: 3 zakladki + przycisk chowania. */
+  .mq-bottom-nav.is-landscape-open .mq-bottom-nav-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Ranking: zwarty naglowek, licznik jako mala plakietka. */
+.mq-ranking-premium-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+}
+
+.mq-ranking-premium-head h2 {
+  font-size: 1.3rem;
+}
+
+.mq-ranking-premium-head p {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.mq-ranking-premium-pill {
+  flex-shrink: 0;
+  min-width: 64px;
+  padding: 8px 10px;
+  text-align: center;
+}
+
+.mq-ranking-premium-pill strong {
+  font-size: 1.25rem;
+}
+
+/* Wiersz rankingu zawsze w jednej linii (wynik po prawej). */
+.mq-ranking-premium-row {
+  grid-template-columns: 22px 36px minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 10px 12px;
+}
+
+.mq-ranking-premium-row .mq-ranking-avatar {
+  width: 36px;
+  height: 36px;
+}
+
+.mq-ranking-premium-player b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mq-ranking-premium-player span {
+  display: block;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.mq-ranking-premium-area {
+  grid-column: auto;
+  margin-left: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  .mq-ranking-premium-row {
+    grid-template-columns: 20px 32px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .mq-ranking-premium-area {
+    grid-column: auto;
+    margin-left: 0;
+  }
+}
+
+/* Akcje znajomych obok siebie. */
+.mq-friends-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.mq-friends-actions .mq-setting-link {
+  justify-content: center;
+  padding: 12px 8px;
+  border: 1px solid rgba(255, 107, 0, 0.35);
+  border-radius: 10px;
+  background: rgba(255, 107, 0, 0.08);
+  font-size: 11px;
+  text-align: center;
+}
+
+/* Ustawienia: mniejszy naglowek, wiecej miejsca na opcje. */
+.mq-settings-hero {
+  padding: 14px 16px;
+}
+
+.mq-settings-hero-mark {
+  display: none;
+}
+
+.mq-settings-hero h2 {
+  font-size: 1.25rem;
+}
+
+.mq-settings-hero p {
+  font-size: 12px;
+}

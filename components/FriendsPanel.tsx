@@ -24,7 +24,7 @@ type Row = {
 };
 
 function formatArea(area: number) {
-  return area < 10 ? `${area.toFixed(1)} km2` : `${Math.round(area)} km2`;
+  return area < 10 ? `${area.toFixed(1)} km²` : `${Math.round(area)} km²`;
 }
 
 function ageLabel(iso: string) {
@@ -69,10 +69,10 @@ export default function FriendsPanel() {
     setStatus("");
     try {
       await shareMyCard();
-      setStatus("Karta gotowa - wyslij ja znajomym. Po kolejnych wyprawach wyslij nowa.");
+      setStatus("Karta gotowa - wyślij ją znajomym. Po kolejnych wyprawach wyślij nową.");
     } catch (error) {
       const message = error instanceof Error ? error.message : "";
-      if (!/cancel/i.test(message)) setStatus("Nie udalo sie udostepnic karty.");
+      if (!/cancel/i.test(message)) setStatus("Nie udało się udostępnić karty.");
     } finally {
       setBusy(false);
     }
@@ -85,7 +85,7 @@ export default function FriendsPanel() {
       const { friend, updated } = await importFriendCard(await file.text());
       setStatus(updated ? `Zaktualizowano: ${friend.nick}` : `Dodano znajomego: ${friend.nick}`);
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : "Nie udalo sie wczytac karty.");
+      setStatus(error instanceof Error ? error.message : "Nie udało się wczytać karty.");
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -97,7 +97,7 @@ export default function FriendsPanel() {
   };
 
   const remove = (friend: Friend) => {
-    if (!window.confirm(`Usunac ${friend.nick} z listy znajomych?`)) return;
+    if (!window.confirm(`Usunąć ${friend.nick} z listy znajomych?`)) return;
     saveFriends(getFriends().filter((f) => f.id !== friend.id));
   };
 
@@ -106,9 +106,9 @@ export default function FriendsPanel() {
       <div className="mq-ranking-premium-head">
         <div>
           <span className="mq-profile-eyebrow">Znajomi</span>
-          <h2>Ranking odkrywcow</h2>
+          <h2>Ranking odkrywców</h2>
           <p>
-            Bez kont: wymieniacie sie kartami postepu przez komunikator. Ranking
+            Bez kont: wymieniacie się kartami postępu przez komunikator. Ranking
             pokazuje stan z ostatnio otrzymanej karty.
           </p>
         </div>
@@ -118,9 +118,9 @@ export default function FriendsPanel() {
         </div>
       </div>
 
-      <div className="mq-settings-actions" style={{ margin: "12px 0" }}>
+      <div className="mq-friends-actions">
         <button type="button" className="mq-setting-link" disabled={busy} onClick={() => void share()}>
-          Udostepnij moj postep
+          Udostępnij mój postęp
         </button>
         <button
           type="button"
@@ -128,7 +128,7 @@ export default function FriendsPanel() {
           disabled={busy}
           onClick={() => inputRef.current?.click()}
         >
-          Dodaj karte znajomego
+          Dodaj kartę znajomego
         </button>
         <input
           ref={inputRef}
@@ -173,7 +173,7 @@ export default function FriendsPanel() {
                     onClick={() => row.friend && remove(row.friend)}
                     style={{ color: "#888", fontSize: 12 }}
                   >
-                    Usun
+                    Usuń
                   </button>
                 </span>
               ) : null}

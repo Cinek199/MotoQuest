@@ -22,16 +22,16 @@ type AchievementGoal = {
 };
 
 const GOALS: AchievementGoal[] = [
-  { id: "first-town", target: 1, title: "Pierwsza miejscowosc", unit: "miejscowosci", xp: 100 },
-  { id: "towns-10", target: 10, title: "Lokalny odkrywca", unit: "miejscowosci", xp: 500 },
-  { id: "towns-50", target: 50, title: "Miliony drog", unit: "miejscowosci", xp: 1500 },
+  { id: "first-town", target: 1, title: "Pierwsza miejscowość", unit: "miejscowości", xp: 100 },
+  { id: "towns-10", target: 10, title: "Lokalny odkrywca", unit: "miejscowości", xp: 500 },
+  { id: "towns-50", target: 50, title: "Miliony drog", unit: "miejscowości", xp: 1500 },
   { id: "tiles-100", target: 25, title: "Odkrywca obszaru", unit: "km2", xp: 750 },
   { id: "tiles-1000", target: 250, title: "Kartograf powierzchni", unit: "km2", xp: 3000 },
-  { id: "first-voivodeship", target: 1, title: "Pierwsze wojewodztwo", unit: "wojewodztw", xp: 500 },
-  { id: "voivodeships-8", target: 8, title: "Pol Polski", unit: "wojewodztw", xp: 2500 },
-  { id: "voivodeships-16", target: 16, title: "Korona Polski", unit: "wojewodztw", xp: 7000 },
+  { id: "first-voivodeship", target: 1, title: "Pierwsze województwo", unit: "województw", xp: 500 },
+  { id: "voivodeships-8", target: 8, title: "Pol Polski", unit: "województw", xp: 2500 },
+  { id: "voivodeships-16", target: 16, title: "Korona Polski", unit: "województw", xp: 7000 },
   { id: "distance-100", target: 100, title: "Setka na liczniku", unit: "km", xp: 1000 },
-  { id: "distance-1000", target: 1000, title: "Dlugodystansowiec", unit: "km", xp: 5000 },
+  { id: "distance-1000", target: 1000, title: "Długodystansowiec", unit: "km", xp: 5000 },
   { id: "trip-1", target: 1, title: "Pierwsza wyprawa", unit: "wypraw", xp: 250 },
   { id: "trip-10", target: 10, title: "Kolekcjoner tras", unit: "wypraw", xp: 2500 },
 ];
@@ -102,9 +102,9 @@ export default function AchievementsPanel() {
       <div className="mq-achievements-head">
         <div>
           <span className="mq-profile-eyebrow">Odznaki i wyzwania</span>
-          <h2>Kolekcja osiagniec</h2>
+          <h2>Kolekcja osiągnięć</h2>
           <p>
-            Odblokowuj kolejne etapy odkrywania Polski i buduj swoj profil
+            Odblokowuj kolejne etapy odkrywania Polski i buduj swój profil
             premium odkrywcy.
           </p>
         </div>
@@ -118,7 +118,7 @@ export default function AchievementsPanel() {
       <div className="mq-achievements-summary">
         <SummaryCard label="Zdobyte" value={String(achievements.length)} />
         <SummaryCard label="XP z odznak" value={`+${totalXp}`} />
-        <SummaryCard label="Cele ukonczone" value={`${completedGoals}/${GOALS.length}`} />
+        <SummaryCard label="Cele ukończone" value={`${completedGoals}/${GOALS.length}`} />
       </div>
 
       <div className="mq-achievements-track">
@@ -155,7 +155,7 @@ export default function AchievementsPanel() {
 
         {visibleGoals.length === 0 ? (
           <div className="mq-achievements-empty">
-            Brak osiagniec w tej kategorii.
+            Brak osiągnięć w tej kategorii.
           </div>
         ) : null}
       </div>
@@ -274,11 +274,11 @@ function getGoalValue(
     return progress.areaKm2;
   }
 
-  if (goal.unit === "miejscowosci") {
+  if (goal.unit === "miejscowości") {
     return progress.towns;
   }
 
-  if (goal.unit === "wojewodztw") {
+  if (goal.unit === "województw") {
     return progress.voivodeships;
   }
 

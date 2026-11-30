@@ -55,7 +55,7 @@ export default function PlayerProfilePanel({
         await loadPlayer(user.id);
       } catch (error) {
         console.error("Load player after login error:", error);
-        setStatus("Nie udalo sie wczytac postepu");
+        setStatus("Nie udało się wczytać postępu");
       }
 
       const { data, error } = await supabase
@@ -124,16 +124,16 @@ export default function PlayerProfilePanel({
         <div className="mq-profile-guest-mark">MQ</div>
         <div className="mq-profile-guest-copy">
           <span className="mq-profile-eyebrow">Profil kierowcy</span>
-          <h2>Zaloguj sie, aby zachowac swoj swiat</h2>
+          <h2>Zaloguj się, aby zachowac swój świat</h2>
           <p>
-            Zaloguj sie, aby zapisywac postep i synchronizowac MotoQuest miedzy
+            Zaloguj się, aby zapisywac postęp i synchronizowac MotoQuest miedzy
             telefonami.
           </p>
         </div>
         <div className="mq-profile-guest-actions">
-          <a href="/login">Zaloguj sie</a>
+          <a href="/login">Zaloguj się</a>
           <a href="/register" className="secondary">
-            Zarejestruj sie
+            Zarejestruj się
           </a>
         </div>
       </section>
@@ -211,7 +211,7 @@ export default function PlayerProfilePanel({
         .upload(fileName, file);
 
       if (error) {
-        setStatus("Nie udalo sie zapisac avatara.");
+        setStatus("Nie udało się zapisać avatara.");
         return;
       }
 
@@ -224,7 +224,7 @@ export default function PlayerProfilePanel({
 
       setStatus("Avatar zapisany");
     } catch {
-      setStatus("Nie udalo sie zapisac avatara");
+      setStatus("Nie udało się zapisać avatara");
     } finally {
       setUploadingAvatar(false);
     }
@@ -273,7 +273,7 @@ export default function PlayerProfilePanel({
             <p>
               {activeBike
                 ? `Aktywny motocykl: ${activeBike.brand} ${activeBike.model}`
-                : "Odkrywaj mape, zbieraj XP i porownuj sie ze znajomymi."}
+                : "Odkrywaj mapę, zbieraj XP i porównuj się ze znajomymi."}
             </p>
 
             <div className="mq-profile-xp-inline">
@@ -306,19 +306,19 @@ export default function PlayerProfilePanel({
         <ProfileMetric label="Kafelki" value={String(stats.tiles)} />
         <ProfileMetric label="Miasta" value={String(stats.towns)} />
         <ProfileMetric label="Dystans" value={`${distanceKm.toFixed(0)} km`} />
-        <ProfileMetric label="Wojewodztwa" value={String(voivodeships.length)} />
+        <ProfileMetric label="Województwa" value={String(voivodeships.length)} />
       </div>
 
       <div className="mq-profile-grid">
         <article className="mq-profile-card-surface">
-          <span className="mq-profile-card-label">Ostatnia aktywnosc</span>
+          <span className="mq-profile-card-label">Ostatnia aktywność</span>
           <strong className="mq-profile-card-title">
             {lastTrip ? lastTrip.name : "Brak zapisanej wyprawy"}
           </strong>
           <p className="mq-profile-card-copy">
             {lastTrip
               ? `${lastTrip.date} - ${lastTrip.distance.toFixed(1)} km - +${lastTrip.xp} XP`
-              : "Na mapie dotknij Start jazdy, aby zapisac pierwszy slad odkrywcy."}
+              : "Na mapie dotknij Start jazdy, aby zapisać pierwszy ślad odkrywcy."}
           </p>
           <div className="mq-profile-card-meta">
             <span>{trips.length} wypraw</span>
@@ -330,13 +330,8 @@ export default function PlayerProfilePanel({
       <div className="mq-profile-shortcuts">
         <a href="/#achievements" className="mq-profile-shortcut-card">
           <span className="mq-profile-shortcut-icon">O</span>
-          <strong>Osiagniecia</strong>
-          <small>Postep, nagrody i wyzwania</small>
-        </a>
-        <a href="/#ranking" className="mq-profile-shortcut-card">
-          <span className="mq-profile-shortcut-icon">R</span>
-          <strong>Ranking</strong>
-          <small>Znajomi i Twoje rekordy</small>
+          <strong>Osiągnięcia</strong>
+          <small>Postęp, nagrody i wyzwania</small>
         </a>
         <a href="/#settings" className="mq-profile-shortcut-card">
           <span className="mq-profile-shortcut-icon">U</span>

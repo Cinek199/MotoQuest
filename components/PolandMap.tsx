@@ -15,19 +15,19 @@ type Region = {
 const REGIONS: Region[] = [
   { name: "Zachodniopomorskie", slug: "zachodniopomorskie", points: "25,65 92,48 132,82 116,142 45,151 18,110", x: 18, y: 48, w: 114, h: 103 },
   { name: "Pomorskie", slug: "pomorskie", points: "92,48 177,24 232,55 220,112 132,82", x: 92, y: 24, w: 140, h: 88 },
-  { name: "Warminsko-Mazurskie", slug: "warminsko-mazurskie", points: "232,55 330,66 373,112 326,151 220,112", x: 220, y: 55, w: 153, h: 96 },
+  { name: "Warmińsko-Mazurskie", slug: "warminsko-mazurskie", points: "232,55 330,66 373,112 326,151 220,112", x: 220, y: 55, w: 153, h: 96 },
   { name: "Lubuskie", slug: "lubuskie", points: "18,110 45,151 50,232 15,252 4,180", x: 4, y: 110, w: 46, h: 142 },
   { name: "Wielkopolskie", slug: "wielkopolskie", points: "45,151 116,142 184,164 176,249 95,267 50,232", x: 45, y: 142, w: 139, h: 125 },
   { name: "Kujawsko-Pomorskie", slug: "kujawsko-pomorskie", points: "132,82 220,112 238,174 184,164 116,142", x: 116, y: 82, w: 122, h: 92 },
   { name: "Podlaskie", slug: "podlaskie", points: "326,151 373,112 394,190 373,258 326,245", x: 326, y: 112, w: 68, h: 146 },
-  { name: "Dolnoslaskie", slug: "dolnoslaskie", points: "15,252 50,232 95,267 118,318 70,350 20,323", x: 15, y: 232, w: 103, h: 118 },
+  { name: "Dolnośląskie", slug: "dolnoslaskie", points: "15,252 50,232 95,267 118,318 70,350 20,323", x: 15, y: 232, w: 103, h: 118 },
   { name: "Opolskie", slug: "opolskie", points: "95,267 150,278 160,332 118,345 118,318", x: 95, y: 267, w: 65, h: 78 },
-  { name: "Lodzkie", slug: "lodzkie", points: "184,164 238,174 258,248 217,290 176,249", x: 176, y: 164, w: 82, h: 126 },
+  { name: "Łódzkie", slug: "lodzkie", points: "184,164 238,174 258,248 217,290 176,249", x: 176, y: 164, w: 82, h: 126 },
   { name: "Mazowieckie", slug: "mazowieckie", points: "238,174 326,151 326,245 302,299 258,248", x: 238, y: 151, w: 88, h: 148 },
-  { name: "Slaskie", slug: "slaskie", points: "150,278 217,290 205,361 160,372 160,332", x: 150, y: 278, w: 67, h: 94 },
-  { name: "Swietokrzyskie", slug: "swietokrzyskie", points: "217,290 258,248 302,299 268,342 205,361", x: 205, y: 248, w: 97, h: 113 },
+  { name: "Śląskie", slug: "slaskie", points: "150,278 217,290 205,361 160,372 160,332", x: 150, y: 278, w: 67, h: 94 },
+  { name: "Świętokrzyskie", slug: "swietokrzyskie", points: "217,290 258,248 302,299 268,342 205,361", x: 205, y: 248, w: 97, h: 113 },
   { name: "Lubelskie", slug: "lubelskie", points: "326,245 373,258 387,340 330,374 268,342 302,299", x: 268, y: 245, w: 119, h: 129 },
-  { name: "Malopolskie", slug: "malopolskie", points: "160,372 205,361 268,342 278,392 218,414 164,402", x: 160, y: 342, w: 118, h: 72 },
+  { name: "Małopolskie", slug: "malopolskie", points: "160,372 205,361 268,342 278,392 218,414 164,402", x: 160, y: 342, w: 118, h: 72 },
   { name: "Podkarpackie", slug: "podkarpackie", points: "268,342 330,374 346,417 278,392", x: 268, y: 342, w: 78, h: 75 },
 ];
 
@@ -78,10 +78,10 @@ export default function PolandMap() {
     <section className="mq-poland-map-panel">
       <div className="mq-poland-map-head">
         <div>
-          <span className="mq-profile-eyebrow">Postep kraju</span>
+          <span className="mq-profile-eyebrow">Postęp kraju</span>
           <h2>Odkryta Polska</h2>
           <p>
-            Herby wojewodztw ujawniaja sie wraz z postepem, a mapa pokazuje
+            Herby województw ujawniają się wraz z postępem, a mapa pokazuje
             aktualne tempo odkrywania.
           </p>
         </div>
@@ -93,12 +93,12 @@ export default function PolandMap() {
       </div>
 
       <div className="mq-poland-map-summary">
-        <MapSummaryCard label="Wojewodztwa" value={`${discoveredCount}/16`} />
-        <MapSummaryCard label="Najblizej 100%" value={bestRegionLabel()} />
+        <MapSummaryCard label="Województwa" value={`${discoveredCount}/16`} />
+        <MapSummaryCard label="Najbliżej 100%" value={bestRegionLabel()} />
       </div>
 
       <div className="mq-poland-map-stage">
-        <svg viewBox="0 0 400 430" role="img" aria-label="Mapa wojewodztw Polski">
+        <svg viewBox="0 0 400 430" role="img" aria-label="Mapa województw Polski">
           <defs>
             {REGIONS.map((region) => (
               <clipPath id={`clip-${region.slug}`} key={region.slug}>
@@ -180,6 +180,7 @@ function MapSummaryCard({ label, value }: { label: string; value: string }) {
 
 function normalize(value: string) {
   return value
+    .replace(/[łŁ]/g, "l") // "ł" nie rozklada sie w NFD
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()

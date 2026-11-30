@@ -4,6 +4,7 @@ import { getJson, setJson, STORAGE_KEYS } from "./storage";
 
 export function voivodeshipSlug(name: string) {
   return name
+    .replace(/[łŁ]/g, "l") // "ł" nie rozklada sie w NFD
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()

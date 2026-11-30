@@ -122,6 +122,10 @@ export default function MapView({
   });
   const { setFogBoundaryEdges, setFogRevealTiles, setFogTextureOffset } = fogSettersRef.current;
   const [isFollowingUser, setIsFollowingUser] = useState(true);
+  // Ustawienia -> "Efekty odkrywania": wylaczony = mgla bez dryfu (mniej baterii).
+  const [fogDriftEnabled] = useState(
+    () => typeof window === "undefined" || localStorage.getItem("mq-setting-discovery") !== "0"
+  );
   const [fogEnabled, setFogEnabled] = useState(true);
   const [labelsEnabled, setLabelsEnabled] = useState(true);
   const [boundaryEnabled, setBoundaryEnabled] = useState(true);
@@ -457,7 +461,7 @@ export default function MapView({
       {fogEnabled && <MapFogOverlay
         fogStore={fogStoreRef}
         showBoundary={boundaryEnabled}
-        drift={!activeTrip}
+        drift={!activeTrip && fogDriftEnabled}
       />}
 
       <MapHud
@@ -477,6 +481,7 @@ export default function MapView({
         onOpenNotifications={onOpenNotifications}
         onStopRecording={stopActiveTrip}
         onStartRecording={startActiveTrip}
+        hasPosition={currentPosition !== null}
         onToggleFog={() => setFogEnabled((value) => !value)}
         onToggleLabels={toggleLabels}
         onToggleBoundary={() => setBoundaryEnabled((value) => !value)}

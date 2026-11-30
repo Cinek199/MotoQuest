@@ -26,6 +26,7 @@ type MapHudProps = {
   onOpenNotifications: () => void;
   onStopRecording?: () => void;
   onStartRecording?: () => void;
+  hasPosition?: boolean;
   onToggleFog: () => void;
   onToggleLabels: () => void;
   onToggleBoundary: () => void;
@@ -49,6 +50,7 @@ export default function MapHud({
   onOpenNotifications,
   onStopRecording,
   onStartRecording,
+  hasPosition = false,
   onToggleFog,
   onToggleLabels,
   onToggleBoundary,
@@ -64,7 +66,8 @@ export default function MapHud({
   const explorationLevel = Math.min(100, getPolandDiscoveryPercent(tilesCount));
   const explorationPercent = formatDiscoveryPercent(tilesCount);
   const explorationWidth = explorationLevel > 0 ? Math.max(3, explorationLevel) : 0;
-  const gpsReady = currentTown !== "Ladowanie..." && currentTown !== "Nieznana";
+  // GPS gotowy = mamy pozycje (nie zalezy od tego, czy w poblizu jest miejscowosc).
+  const gpsReady = hasPosition;
   // Zegar nagrywania tyka tylko w HUD (nie przerysowuje calej mapy).
   const [, setClockTick] = useState(0);
   useEffect(() => {
@@ -142,7 +145,7 @@ export default function MapHud({
                 Odkrywasz
               </div>
               <div className="mq-map-region-name truncate text-[13px] font-black text-white">
-                {currentVoivodeship}
+                {gpsReady ? currentVoivodeship : "Szukam GPS…"}
               </div>
               <div className="mq-map-region-progress mt-1">
                 <div className="flex items-center justify-between gap-2">
@@ -166,7 +169,7 @@ export default function MapHud({
         <HudRoundButton ariaLabel="Warstwy mapy" onClick={() => setLayersOpen((value) => !value)}><LayersIcon /></HudRoundButton>
         <HudRoundButton active={gpsReady} label="GPS" sublabel={gpsReady ? "ON" : "..."} />
         <HudRoundButton
-          ariaLabel="Wycentruj mape na aktualnej pozycji"
+          ariaLabel="Wycentruj mapę na aktualnej pozycji"
           active={isFollowingUser}
           onClick={onCenterUser}
         >
@@ -174,7 +177,7 @@ export default function MapHud({
         </HudRoundButton>
         {onEnterPictureInPicture && (
           <HudRoundButton
-            ariaLabel="Otworz MotoQuest w malym oknie"
+            ariaLabel="Otwórz MotoQuest w małym oknie"
             onClick={onEnterPictureInPicture}
           >
             <PictureInPictureIcon />
@@ -189,13 +192,13 @@ export default function MapHud({
 
       {layersOpen && <div className="mq-map-layers">
         <div className="mq-map-layers-head"><b>Warstwy mapy</b><button type="button" aria-label="Zamknij warstwy mapy" onClick={() => setLayersOpen(false)}>×</button></div>
-        <LayerToggle title="Mgla odkrycia" subtitle="Ukrywa nieodkryty teren" active={fogEnabled} onClick={onToggleFog}/>
-        <LayerToggle title="Nazwy i drogi" subtitle="Etykiety podkladu mapy" active={labelsEnabled} onClick={onToggleLabels}/>
-        <LayerToggle title="Granice odkryc" subtitle="Pomaranczowy obrys terenu" active={boundaryEnabled} onClick={onToggleBoundary}/>
+        <LayerToggle title="Mgła odkrycia" subtitle="Ukrywa nieodkryty teren" active={fogEnabled} onClick={onToggleFog}/>
+        <LayerToggle title="Nazwy i drogi" subtitle="Etykiety podkładu mapy" active={labelsEnabled} onClick={onToggleLabels}/>
+        <LayerToggle title="Granice odkryć" subtitle="Pomarańczowy obrys terenu" active={boundaryEnabled} onClick={onToggleBoundary}/>
       </div>}
 
       {!activeTrip && onStartRecording && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-4 z-20 flex justify-center">
+        <div className="mq-start-ride pointer-events-none absolute inset-x-0 z-20 flex justify-center">
           <button
             type="button"
             aria-label="Rozpocznij nagrywanie jazdy"
@@ -225,7 +228,7 @@ export default function MapHud({
 
               <button
                 type="button"
-                aria-label="Zakoncz nagrywanie wyprawy"
+                aria-label="Zakończ nagrywanie wyprawy"
                 onClick={onStopRecording}
                 className="pointer-events-auto grid h-10 w-10 place-items-center rounded-full border border-red-500 bg-red-500/10 text-red-400 transition active:scale-95"
               >
@@ -394,6 +397,7 @@ function VoivodeshipCrest({ name }: { name: string }) {
 
 function normalizeVoivodeshipName(name: string) {
   return name
+    .replace(/[łŁ]/g, "l") // "ł" nie rozklada sie w NFD
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()

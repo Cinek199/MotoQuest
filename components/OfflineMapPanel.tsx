@@ -36,7 +36,7 @@ export default function OfflineMapPanel() {
 
       if (
         !window.confirm(
-          `Pobrac mape w promieniu ${radius} km? To ok. ${estimate.count} kafelkow, do ~${estimate.megabytes} MB. Najlepiej przez Wi-Fi.`
+          `Pobrać mapę w promieniu ${radius} km? To ok. ${estimate.count} kafelków, do ~${estimate.megabytes} MB. Najlepiej przez Wi-Fi.`
         )
       ) {
         setStatus("");
@@ -52,17 +52,17 @@ export default function OfflineMapPanel() {
       );
 
       if (controller.signal.aborted) {
-        setStatus("Przerwano. Pobrana czesc zostaje w telefonie.");
+        setStatus("Przerwano. Pobrana część zostaje w telefonie.");
       } else if (result.failed > 0) {
-        setStatus(`Gotowe, ale ${result.failed} z ${result.total} plikow sie nie pobralo (brak internetu?). Mozna powtorzyc.`);
+        setStatus(`Gotowe, ale ${result.failed} z ${result.total} plików się nie pobrało (brak internetu?). Można powtórzyć.`);
       } else {
-        setStatus(`Gotowe: mapa ${radius} km wokol Ciebie dziala bez internetu.`);
+        setStatus(`Gotowe: mapa ${radius} km wokół Ciebie działa bez internetu.`);
       }
     } catch (error) {
       setStatus(
         error instanceof GeolocationPositionError
-          ? "Brak pozycji GPS - wlacz lokalizacje i sprobuj ponownie."
-          : "Nie udalo sie pobrac mapy. Sprawdz internet."
+          ? "Brak pozycji GPS - włącz lokalizację i spróbuj ponownie."
+          : "Nie udało się pobrać mapy. Sprawdź internet."
       );
     } finally {
       setBusy(false);
@@ -74,12 +74,12 @@ export default function OfflineMapPanel() {
     <div className="mq-settings-group">
       <div className="mq-settings-group-head">
         <span className="mq-profile-eyebrow">Mapa offline</span>
-        <h3>Pobierz mape okolicy</h3>
+        <h3>Pobierz mapę okolicy</h3>
       </div>
 
       <div className="mq-settings-nick">
         <label htmlFor="offline-radius">
-          Przed wyjazdem w teren bez zasiegu. Obejrzane wczesniej miejsca i tak zostaja w telefonie.
+          Przed wyjazdem w teren bez zasięgu. Obejrzane wcześniej miejsca i tak zostają w telefonie.
         </label>
         <div className="mq-settings-nick-row">
           <select

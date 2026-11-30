@@ -108,10 +108,10 @@ export async function buildMyCard() {
 }
 
 function safeFileName(nick: string) {
-  return nick.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 30) || "gracz";
+  return nick.replace(/[łŁ]/g, "l").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 30) || "gracz";
 }
 
-// Systemowe "Udostepnij" (WhatsApp, Messenger, e-mail...). W przegladarce: pobranie pliku.
+// Systemowe "Udostępnij" (WhatsApp, Messenger, e-mail...). W przegladarce: pobranie pliku.
 export async function shareMyCard() {
   const { card, text } = await buildMyCard();
   const fileName = `MotoQuest-karta-${safeFileName(card.nick)}.json`;
@@ -126,9 +126,9 @@ export async function shareMyCard() {
     const { uri } = await Filesystem.getUri({ path: fileName, directory: Directory.Cache });
     await Share.share({
       title: "Moja karta MotoQuest",
-      text: `${card.nick}: ${card.stats.areaKm2.toFixed(1)} km2 odkryte, ${card.stats.towns} miejscowosci. Wczytaj w MotoQuest -> Rekordy -> Dodaj karte znajomego.`,
+      text: `${card.nick}: ${card.stats.areaKm2.toFixed(1)} km² odkryte, ${card.stats.towns} miejscowości. Wczytaj w MotoQuest: Ranking -> Dodaj kartę znajomego.`,
       files: [uri],
-      dialogTitle: "Wyslij karte postepu",
+      dialogTitle: "Wyślij kartę postępu",
     });
     return;
   }
@@ -163,7 +163,7 @@ export async function importFriendCard(text: string) {
     throw new Error("To nie jest karta MotoQuest.");
   }
   if (parsed.id === localStorage.getItem("mq_local_user_id")) {
-    throw new Error("To Twoja wlasna karta.");
+    throw new Error("To Twoja własna karta.");
   }
 
   const tilesText = parsed.tilesGz ? await gunzip(parsed.tilesGz) : parsed.tiles || "";
@@ -172,7 +172,7 @@ export async function importFriendCard(text: string) {
   const existing = friends.find((friend) => friend.id === parsed.id);
 
   if (existing && existing.exportedAt > parsed.exportedAt) {
-    throw new Error(`Masz juz nowsza karte gracza ${existing.nick}.`);
+    throw new Error(`Masz już nowszą kartę gracza ${existing.nick}.`);
   }
 
   const usedColors = new Set(friends.map((friend) => friend.color));

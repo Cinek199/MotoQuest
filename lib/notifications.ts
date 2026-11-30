@@ -28,6 +28,11 @@ export function addAchievementNotification({
   title: string;
   xp: number;
 }) {
+  // Ustawienia -> Powiadomienia wylaczone: osiagniecie sie zapisuje, bez powiadomienia.
+  if (localStorage.getItem("mq-setting-notifications") === "0") {
+    return;
+  }
+
   const notifications = getNotifications();
   const id = `achievement-${achievementId}`;
 
@@ -40,7 +45,7 @@ export function addAchievementNotification({
       achievementId,
       createdAt: Date.now(),
       id,
-      message: `Odblokowano osiagniecie i dodano +${xp} XP.`,
+      message: `Odblokowano osiągnięcie i dodano +${xp} XP.`,
       readAt: null,
       title,
       type: "achievement",

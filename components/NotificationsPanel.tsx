@@ -37,7 +37,7 @@ export default function NotificationsPanel() {
                 Powiadomienia
               </h2>
               <p className="mt-1 text-sm font-semibold text-zinc-500">
-                Osiagniecia i wazne zdarzenia, ktore mogly umknac podczas jazdy.
+                Osiągnięcia i ważne zdarzenia, które mogły umknąć podczas jazdy.
               </p>
             </div>
           </div>
@@ -60,7 +60,7 @@ export default function NotificationsPanel() {
                 Brak powiadomien
               </div>
               <p className="mt-1 text-sm font-semibold text-zinc-500">
-                Gdy odblokujesz osiagniecie, pojawi sie tutaj.
+                Gdy odblokujesz osiągnięcie, pojawi się tutaj.
               </p>
             </div>
           )}

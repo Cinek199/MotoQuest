@@ -10,17 +10,17 @@ const options = [
   [
     "mq-setting-notifications",
     "Powiadomienia",
-    "Osiagniecia, misje i nowe odkrycia",
+    "Informacje o nowych osiągnięciach",
   ],
   [
     "mq-setting-discovery",
-    "Efekty odkrywania",
-    "Animowana mgla i podswietlenia mapy",
+    "Ruchoma mgła",
+    "Animowany dryf mgły na mapie (wyłącz, by oszczędzać baterię)",
   ],
   [
     "mq-setting-wake",
     "Nie wygaszaj podczas jazdy",
-    "Aktywne podczas korzystania z mapy",
+    "Ekran włączony, gdy nagrywasz jazdę (Start jazdy)",
   ],
 ] as const;
 
@@ -70,7 +70,7 @@ export default function SettingsPanel() {
     const clean = nickname.trim();
 
     if (clean.length < 3) {
-      return setStatus("Nick musi miec minimum 3 znaki.");
+      return setStatus("Nick musi mieć minimum 3 znaki.");
     }
 
     const {
@@ -86,7 +86,7 @@ export default function SettingsPanel() {
         .maybeSingle();
 
       if (taken) {
-        return setStatus("Ten nick jest juz zajety.");
+        return setStatus("Ten nick jest już zajęty.");
       }
 
       const { error } = await supabase.from("profiles").upsert({
@@ -96,13 +96,13 @@ export default function SettingsPanel() {
       });
 
       if (error) {
-        return setStatus("Nie udalo sie zapisac nicku w chmurze.");
+        return setStatus("Nie udało się zapisać nicku w chmurze.");
       }
     }
 
     saveProfile({ ...getProfile(), nickname: clean });
     window.dispatchEvent(new Event("motoquest-progress-updated"));
-    setStatus("Nick zostal zapisany.");
+    setStatus("Nick został zapisany.");
   };
 
   return (
@@ -113,8 +113,8 @@ export default function SettingsPanel() {
           <span className="mq-profile-eyebrow">Ustawienia konta</span>
           <h2>Centrum kontroli MotoQuest</h2>
           <p>
-            Tutaj zarzadzasz tozsamoscia kierowcy i preferencjami. Wszystkie
-            dane sa zapisane w tym telefonie.
+            Tutaj zarządzasz tożsamością kierowcy i preferencjami. Wszystkie
+            dane są zapisane w tym telefonie.
           </p>
         </div>
       </div>
@@ -122,11 +122,11 @@ export default function SettingsPanel() {
       <div className="mq-settings-group">
         <div className="mq-settings-group-head">
           <span className="mq-profile-eyebrow">Profil</span>
-          <h3>Nick uzytkownika</h3>
+          <h3>Nick użytkownika</h3>
         </div>
 
         <div className="mq-settings-nick">
-          <label htmlFor="settings-nickname">Jak bedziesz widoczny w aplikacji</label>
+          <label htmlFor="settings-nickname">Jak będziesz widoczny w aplikacji</label>
           <div className="mq-settings-nick-row">
             <input
               id="settings-nickname"
@@ -171,15 +171,15 @@ export default function SettingsPanel() {
         <div className="mq-settings-notice" role="note" aria-label="Informacja o iPhone PWA">
           <strong>iPhone PWA</strong>
           <p>
-            Na iPhone odkrywanie trasy dziala najpewniej przy aktywnym ekranie.
-            iOS moze wstrzymac PWA po zablokowaniu ekranu.
+            Na iPhone odkrywanie trasy działa najpewniej przy aktywnym ekranie.
+            iOS może wstrzymac PWA po zablokowaniu ekranu.
           </p>
         </div>
       ) : null}
 
       <OfflineMapPanel />
 
-      <div className="mq-settings-version">MotoQuest 2.5 offline</div>
+      <div className="mq-settings-version">MotoQuest 2.6 offline</div>
     </section>
   );
 }
