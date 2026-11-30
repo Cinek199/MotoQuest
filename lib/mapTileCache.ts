@@ -6,7 +6,8 @@ import maplibregl from "maplibre-gl";
 
 const PROTOCOL = "mqcache";
 const CACHE_NAME = "mq-map-v1";
-const MAX_ENTRIES = 25000;
+// Miejsce na pobrane obszary (ok. 1-2 GB przy duzym uzyciu, zwykle duzo mniej).
+const MAX_ENTRIES = 60000;
 const COUNT_KEY = "mq_map_cache_writes";
 
 let registered = false;
@@ -95,4 +96,105 @@ export function registerMapTileCache() {
 export function cachedMapStyle(styleUrl: string) {
   registerMapTileCache();
   return prefix(styleUrl);
+}
+
+/* ---------------------------------------------- pobieranie obszaru offline */
+
+export const OFFLINE_STYLE_URL = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
+const PREFETCH_MIN_ZOOM = 6;
+const PREFETCH_MAX_ZOOM = 15;
+const AVG_TILE_KB = 35;
+
+function lonToTileX(lon: number, z: number) {
+  return Math.floor(((lon + 180) / 360) * 2 ** z);
+}
+
+function latToTileY(lat: number, z: number) {
+  const r = (lat * Math.PI) / 180;
+  return Math.floor(((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * 2 ** z);
+}
+
+function tilesForArea(lat: number, lon: number, radiusKm: number) {
+  const dLat = radiusKm / 111.32;
+  const dLon = radiusKm / (111.32 * Math.cos((lat * Math.PI) / 180));
+  const result: Array<[number, number, number]> = [];
+  for (let z = PREFETCH_MIN_ZOOM; z <= PREFETCH_MAX_ZOOM; z += 1) {
+    const x0 = lonToTileX(lon - dLon, z);
+    const x1 = lonToTileX(lon + dLon, z);
+    const y0 = latToTileY(lat + dLat, z);
+    const y1 = latToTileY(lat - dLat, z);
+    for (let x = x0; x <= x1; x += 1) {
+      for (let y = y0; y <= y1; y += 1) result.push([z, x, y]);
+    }
+  }
+  return result;
+}
+
+export function estimateMapArea(lat: number, lon: number, radiusKm: number) {
+  const count = tilesForArea(lat, lon, radiusKm).length;
+  return { count, megabytes: Math.round((count * AVG_TILE_KB) / 1024) };
+}
+
+// Pobiera do cache kafelki mapy (zoom 6-15), czcionki i ikony dla okregu wokol punktu.
+export async function prefetchMapArea(
+  lat: number,
+  lon: number,
+  radiusKm: number,
+  onProgress: (done: number, total: number) => void,
+  signal?: AbortSignal
+) {
+  const styleResponse = await fetchCached(OFFLINE_STYLE_URL, true, signal);
+  const style = (await styleResponse.json()) as Record<string, unknown>;
+  const sources = Object.values((style.sources ?? {}) as Record<string, { tiles?: string[] }>);
+  const templates = sources.flatMap((source) => source.tiles ?? []);
+
+  const extra: string[] = [];
+  if (typeof style.sprite === "string") {
+    for (const suffix of ["", "@2x"]) {
+      extra.push(`${style.sprite}${suffix}.json`, `${style.sprite}${suffix}.png`);
+    }
+  }
+  if (typeof style.glyphs === "string") {
+    const fonts = new Set<string>();
+    for (const layer of (style.layers ?? []) as Array<{ layout?: Record<string, unknown> }>) {
+      const font = layer.layout?.["text-font"];
+      if (Array.isArray(font) && font.every((f) => typeof f === "string")) fonts.add(font.join(","));
+    }
+    for (const font of fonts) {
+      for (const range of ["0-255", "256-511", "8192-8447"]) {
+        extra.push(
+          // Bez encodeURIComponent - MapLibre pyta o "Font A,Font B" i adres musi sie zgadzac z kluczem cache.
+          style.glyphs.replace("{fontstack}", font).replace("{range}", range)
+        );
+      }
+    }
+  }
+
+  const urls = [
+    ...extra,
+    ...tilesForArea(lat, lon, radiusKm).flatMap(([z, x, y]) =>
+      templates.map((t) => t.replace("{z}", String(z)).replace("{x}", String(x)).replace("{y}", String(y)))
+    ),
+  ];
+
+  let done = 0;
+  let failed = 0;
+  let next = 0;
+  const worker = async () => {
+    while (next < urls.length) {
+      if (signal?.aborted) return;
+      const url = urls[next];
+      next += 1;
+      try {
+        await fetchCached(url, false, signal);
+      } catch {
+        failed += 1;
+      }
+      done += 1;
+      if (done % 10 === 0 || done === urls.length) onProgress(done, urls.length);
+    }
+  };
+  // 6 rownoleglych pobran - szybko, ale bez zatykania sieci.
+  await Promise.all(Array.from({ length: 6 }, worker));
+  return { total: urls.length, failed };
 }

@@ -1,3 +1,15 @@
+# 2.3 - Stabilnosc danych, mapa offline, dziennik - 2026-11-30
+
+- Duze dane (`mq_trips`, `mq_active_trip`, `mq_tiles`, `mq_trip_photos`) poza localStorage (limit 5-10 MB): `lib/bigStore.ts` - pliki aplikacji (telefon) / IndexedDB (przegladarka), wczytywane do pamieci przed startem UI, zapis w tle co 1 s i natychmiast przy zejsciu w tlo, atomowo (tmp + rename). Migracja z localStorage przy pierwszym starcie; stare dane kasowane dopiero po udanym zapisie; nieczytelny plik nigdy nie jest nadpisywany. Komunikat w aplikacji przy bledzie zapisu.
+- Trasa upraszczana po zakonczeniu wyprawy (Douglas-Peucker 6 m, zachowany punkt Vmax, wspolrzedne ~1 m).
+- Podczas wyprawy ekran 60 Hz (preferredRefreshRate) razem z "nie wygaszaj".
+- Na postoju (< ~5 km/h) mapa nie obraca sie za kompasem - obraca sie tylko strzalka.
+- Szybszy start: usuniete sztuczne opoznienia splash (1,3 s).
+- Ustawienia -> Mapa offline: pobieranie mapy 5/10/20/40 km wokol pozycji (zoom 6-15, ikony, czcionki); cache do 60 000 wpisow.
+- Dziennik bledow: Dokumenty/MotoQuest/dziennik.txt (rotacja 512 KB), nic nie jest wysylane.
+- Pomiar OnePlus 8, Mapa, telefon na biurku: ok. 12% + 6% CPU.
+- versionCode 9, versionName 2.3.
+
 # 2.2 - Wydajnosc i bateria - 2026-11-30
 
 Pomiar OnePlus 8, ekran Mapa, GPS wlaczony, bez ruchu: CPU aplikacji + WebView

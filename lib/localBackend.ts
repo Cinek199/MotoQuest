@@ -6,6 +6,7 @@
 import { Capacitor } from "@capacitor/core";
 import { Directory, Encoding, Filesystem } from "@capacitor/filesystem";
 
+import { getBigStoreEntries } from "./bigStore";
 import { LOCAL_MISSION_CITIES } from "./localSeedCities";
 
 type Row = Record<string, unknown>;
@@ -717,6 +718,8 @@ function collectLocalData() {
       data[key] = localStorage.getItem(key) ?? "";
     }
   }
+  // Wyprawy, kafelki itp. leza w plikach (bigStore) - nie widac ich przy iteracji.
+  Object.assign(data, getBigStoreEntries());
   return data;
 }
 

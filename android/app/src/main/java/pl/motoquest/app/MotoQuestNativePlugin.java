@@ -77,11 +77,16 @@ public class MotoQuestNativePlugin extends Plugin {
         boolean enabled = Boolean.TRUE.equals(call.getBoolean("enabled", false));
         Activity activity = getActivity();
         activity.runOnUiThread(() -> {
+            WindowManager.LayoutParams params = activity.getWindow().getAttributes();
             if (enabled) {
                 activity.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                // Tryb jazdy: 60 Hz zamiast 90/120 Hz - mapa rysuje ok. 1/3 mniej klatek.
+                params.preferredRefreshRate = 60f;
             } else {
                 activity.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                params.preferredRefreshRate = 0f;
             }
+            activity.getWindow().setAttributes(params);
             call.resolve();
         });
     }

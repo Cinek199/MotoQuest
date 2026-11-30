@@ -76,6 +76,8 @@ export function useMotoQuestTracking({
   const lastCameraRef = useRef<{ bearing: number; lat: number; lon: number } | null>(null);
   const lastMarkerPositionRef = useRef<Position | null>(null);
   const lastCompassPaintRef = useRef({ heading: -999, time: 0 });
+  // Predkosc z GPS (m/s) - na postoju mapa nie obraca sie za kompasem.
+  const lastSpeedRef = useRef(0);
 
   useEffect(() => {
     shouldFollowUserRef.current = shouldFollowUser;
@@ -204,6 +206,10 @@ export function useMotoQuestTracking({
     }
 
     setCurrentPosition(nextPosition);
+    lastSpeedRef.current =
+      typeof position.coords.speed === "number" && Number.isFinite(position.coords.speed)
+        ? position.coords.speed
+        : 0;
     updateMarkerHeading(nextPosition, position.coords);
 
     appendActiveTripPoint({
@@ -301,6 +307,8 @@ export function useMotoQuestTracking({
 
     const latest = validPoints[validPoints.length - 1];
     const latestPosition = { lat: latest.lat, lon: latest.lon };
+    lastSpeedRef.current =
+      typeof latest.speed === "number" && Number.isFinite(latest.speed) ? latest.speed : 0;
 
     if (typeof latest.bearing === "number" && Number.isFinite(latest.bearing)) {
       markerHeadingRef.current = smoothHeading(
@@ -377,20 +385,24 @@ export function useMotoQuestTracking({
     // renderowania mapy w 90 kl./s. Na postoju (ruch < 4 m, obrot < 4 st.)
     // kamera i znacznik zostaja w miejscu, wiec mapa nie renderuje sie wcale.
     const lastCamera = lastCameraRef.current;
+    // Na postoju (< ~5 km/h) kompas drga (magnetometr, telefon w dloni) - wtedy
+    // obraca sie tylko strzalka, a mapa trzyma kierunek. W ruchu mapa podaza za jazda.
+    const moving = lastSpeedRef.current > 1.4;
+    const targetBearing = moving || !lastCamera ? markerHeadingRef.current : lastCamera.bearing;
     const cameraMoved =
       !lastCamera ||
       calculateDistanceKm(lastCamera.lat, lastCamera.lon, position.lat, position.lon) > 0.004 ||
-      headingDelta(lastCamera.bearing, markerHeadingRef.current) > 4;
+      headingDelta(lastCamera.bearing, targetBearing) > 4;
 
     if (shouldFollowUserRef.current && cameraMoved) {
       lastCameraRef.current = {
-        bearing: markerHeadingRef.current,
+        bearing: targetBearing,
         lat: position.lat,
         lon: position.lon,
       };
       map.easeTo({
         center: [position.lon, position.lat],
-        bearing: markerHeadingRef.current,
+        bearing: targetBearing,
         zoom: Math.max(15, map.getZoom()),
         duration: 950,
         easing: (value) => value * value * (3 - 2 * value),

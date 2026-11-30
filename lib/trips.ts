@@ -109,7 +109,8 @@ export function finishActiveTrip() {
     endedAt,
     id: createTripId(latestActiveTrip.name, latestActiveTrip.startedAt, endedAt),
     name: latestActiveTrip.name,
-    route: latestActiveTrip.route,
+    // Trasa uproszczona: 5-10x mniej danych, na mapie i w GPX wyglada tak samo.
+    route: simplifyRoute(latestActiveTrip.route),
     startedAt: latestActiveTrip.startedAt,
     tiles,
     towns,
@@ -174,6 +175,76 @@ export function appendActiveTripPoint(point: TripRoutePoint) {
   });
 
   return true;
+}
+
+// Douglas-Peucker: usuwa punkty lezace (z dokladnoscia ~6 m) na prostej miedzy
+// sasiadami. Zawsze zostaja: pierwszy, ostatni i punkt z predkoscia maksymalna
+// (rekordy). Wspolrzedne zaokraglone do ~1 m.
+const SIMPLIFY_TOLERANCE_M = 6;
+
+export function simplifyRoute(route: TripRoutePoint[]): TripRoutePoint[] {
+  if (route.length <= 2) return route.map(roundPoint);
+
+  const latRef = (route[0].lat * Math.PI) / 180;
+  const mPerDegLat = 111320;
+  const mPerDegLon = 111320 * Math.cos(latRef);
+  const xy = route.map((p) => [p.lon * mPerDegLon, p.lat * mPerDegLat] as const);
+  const keep = new Uint8Array(route.length);
+  keep[0] = 1;
+  keep[route.length - 1] = 1;
+
+  let maxSpeedIndex = -1;
+  let maxSpeed = -1;
+  route.forEach((p, i) => {
+    const speed = Number(p.speedKmh ?? -1);
+    if (speed > maxSpeed && speed < 330) {
+      maxSpeed = speed;
+      maxSpeedIndex = i;
+    }
+  });
+  if (maxSpeedIndex >= 0) keep[maxSpeedIndex] = 1;
+
+  const stack: Array<[number, number]> = [[0, route.length - 1]];
+  while (stack.length) {
+    const [start, end] = stack.pop() as [number, number];
+    const [ax, ay] = xy[start];
+    const [bx, by] = xy[end];
+    const dx = bx - ax;
+    const dy = by - ay;
+    const len2 = dx * dx + dy * dy;
+    let maxDist = 0;
+    let index = -1;
+    for (let i = start + 1; i < end; i += 1) {
+      const [px, py] = xy[i];
+      let dist: number;
+      if (len2 === 0) {
+        dist = Math.hypot(px - ax, py - ay);
+      } else {
+        const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2));
+        dist = Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+      }
+      if (dist > maxDist) {
+        maxDist = dist;
+        index = i;
+      }
+    }
+    if (index >= 0 && maxDist > SIMPLIFY_TOLERANCE_M) {
+      keep[index] = 1;
+      stack.push([start, index], [index, end]);
+    }
+  }
+
+  return route.filter((_, i) => keep[i]).map(roundPoint);
+}
+
+function roundPoint(p: TripRoutePoint): TripRoutePoint {
+  return {
+    accuracy: p.accuracy === null ? null : Math.round(p.accuracy),
+    lat: Math.round(p.lat * 1e5) / 1e5,
+    lon: Math.round(p.lon * 1e5) / 1e5,
+    speedKmh: p.speedKmh === null ? null : Math.round(p.speedKmh * 10) / 10,
+    timestamp: p.timestamp,
+  };
 }
 
 export function calculateTripXp({

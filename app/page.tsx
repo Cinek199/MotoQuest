@@ -21,6 +21,8 @@ import TripsPanel from "../components/TripsPanel";
 import XPBar from "../components/XPBar";
 
 import { signInAnonymously } from "../lib/auth";
+import { initBigStore } from "../lib/bigStore";
+import { installErrorLog } from "../lib/errorLog";
 import { getUnreadNotificationsCount } from "../lib/notifications";
 import { loadPlayer } from "../lib/playerService";
 import { usePlayerStats } from "../lib/usePlayerStats";
@@ -43,7 +45,24 @@ const tabs: Array<{
   { id: "ranking", label: "Rekordy" },
 ];
 
-export default function Home() {
+// Najpierw wczytujemy duze dane (wyprawy, kafelki) z plikow do pamieci,
+// dopiero potem startuje interfejs - kazdy ekran widzi od razu pelne dane.
+export default function Page() {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    installErrorLog("2.3");
+    void initBigStore().then(() => setReady(true));
+  }, []);
+
+  if (!ready) {
+    return <SplashScreen status="Wczytywanie danych..." progress={30} />;
+  }
+
+  return <Home />;
+}
+
+function Home() {
   const stats = usePlayerStats();
 
   const [activeTab, setActiveTab] = useState<TabId>("map");
@@ -53,6 +72,16 @@ export default function Home() {
   const [unreadNotifications, setUnreadNotifications] = useState(0);
 
   const [tripActive, setTripActive] = useState(false);
+  const [storageError, setStorageError] = useState("");
+
+  useEffect(() => {
+    const onError = () =>
+      setStorageError(
+        "Nie udalo sie zapisac danych w telefonie. Zrob kopie zapasowa w Profilu i sprawdz wolne miejsce."
+      );
+    window.addEventListener("mq-storage-error", onError);
+    return () => window.removeEventListener("mq-storage-error", onError);
+  }, []);
 
   useEffect(() => {
     const sync = () => setTripActive(hasActiveTrip());
@@ -82,8 +111,6 @@ export default function Home() {
       setLoadingStatus("Wczytywanie profilu...");
       setProgress(25);
 
-      await new Promise((resolve) => setTimeout(resolve, 800));
-
       const user = await signInAnonymously();
 
       if (!user) {
@@ -102,8 +129,6 @@ export default function Home() {
 
       setLoadingStatus("Ladowanie MotoQuest...");
       setProgress(100);
-
-      await new Promise((resolve) => setTimeout(resolve, 500));
 
       setShowSplash(false);
     }
@@ -145,6 +170,29 @@ export default function Home() {
       ].join(" ")}
     >
       <DevRuntimeGuard />
+
+      {storageError ? (
+        <button
+          type="button"
+          onClick={() => setStorageError("")}
+          style={{
+            position: "fixed",
+            zIndex: 9000,
+            left: 12,
+            right: 12,
+            top: "calc(env(safe-area-inset-top, 0px) + 8px)",
+            padding: "10px 14px",
+            borderRadius: 12,
+            border: "1px solid rgba(255,107,0,.6)",
+            background: "rgba(20,8,2,.95)",
+            color: "#ffb37a",
+            fontSize: 13,
+            textAlign: "left",
+          }}
+        >
+          {storageError} (dotknij, aby zamknac)
+        </button>
+      ) : null}
 
       <div className="mq-phone-frame relative z-10 mx-auto w-full px-3 py-3">
         {activeTab === "map" && (

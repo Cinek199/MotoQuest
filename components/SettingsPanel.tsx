@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import { getProfile, saveProfile } from "../lib/profile";
 import { supabase } from "../lib/supabase";
+import OfflineMapPanel from "./OfflineMapPanel";
 
 const options = [
   [
@@ -176,7 +177,9 @@ export default function SettingsPanel() {
         </div>
       ) : null}
 
-      <div className="mq-settings-version">MotoQuest 2.2 offline</div>
+      <OfflineMapPanel />
+
+      <div className="mq-settings-version">MotoQuest 2.3 offline</div>
     </section>
   );
 }
