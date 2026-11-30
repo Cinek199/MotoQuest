@@ -15,6 +15,7 @@ import {
   stopNativeBackgroundTracking,
 } from "./nativeAndroid";
 import { savePlayer } from "./playerService";
+import { countVoivodeshipTile } from "./progressCore";
 import { getTownName } from "./reverseGeocode";
 import {
   addUniqueString,
@@ -605,11 +606,7 @@ export function useMotoQuestTracking({
     addTileLayer(map, tileId);
 
     if (voivodeship && voivodeship !== "Nieznane") {
-      const slug = voivodeship.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-      const counts = getJson<Record<string, number>>(STORAGE_KEYS.voivodeshipTiles, {});
-      counts[slug] = (counts[slug] || 0) + 1;
-      setJson(STORAGE_KEYS.voivodeshipTiles, counts);
-      window.dispatchEvent(new Event("mq-voivodeships-updated"));
+      countVoivodeshipTile(voivodeship);
     }
 
     return true;

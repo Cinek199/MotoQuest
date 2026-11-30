@@ -51,7 +51,7 @@ export default function Page() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    installErrorLog("2.3");
+    installErrorLog("2.4");
     void initBigStore().then(() => setReady(true));
   }, []);
 

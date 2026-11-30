@@ -1,3 +1,11 @@
+# 2.4 - Porzadki i wdrazanie jednym poleceniem - 2026-11-30
+
+- `npm run android:deploy` (`scripts/deploy-phone.ps1`): build + instalacja na OnePlus 8 przez ADB (USB/Wi-Fi) z zachowaniem danych; uruchamia aplikacje tylko, gdy ekran jest wlaczony i nie ma na nim innej aplikacji (np. BMW OS). Opcje: `-SkipBuild`, `-NoLaunch`, `-Serial`.
+- 9 nieuzywanych plikow przeniesionych do `archive/unused-2.3/` (m.in. `achievements_v11.ts`, `towns.ts`, `location.ts`, `VoivodeshipPanel.tsx`).
+- `lib/playerService.ts`: `savePlayer`/`loadPlayer` tylko sygnalizuja zmiane postepu (wczesniej parsowaly wszystkie dane przy kazdym nowym kafelku); dawna wersja z `mergeProgress` w archiwum.
+- `lib/progressCore.ts`: wspolna logika licznika kafelkow wojewodztw (mapa + nagrywanie poza mapa).
+- versionCode 10, versionName 2.4.
+
 # 2.3 - Stabilnosc danych, mapa offline, dziennik - 2026-11-30
 
 - Duze dane (`mq_trips`, `mq_active_trip`, `mq_tiles`, `mq_trip_photos`) poza localStorage (limit 5-10 MB): `lib/bigStore.ts` - pliki aplikacji (telefon) / IndexedDB (przegladarka), wczytywane do pamieci przed startem UI, zapis w tle co 1 s i natychmiast przy zejsciu w tlo, atomowo (tmp + rename). Migracja z localStorage przy pierwszym starcie; stare dane kasowane dopiero po udanym zapisie; nieczytelny plik nigdy nie jest nadpisywany. Komunikat w aplikacji przy bledzie zapisu.

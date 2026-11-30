@@ -9,7 +9,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "android:web": "next build && node scripts/prepare-android-web.cjs && cap sync android"
+    "android:web": "next build && node scripts/prepare-android-web.cjs && cap sync android",
+    "android:deploy": "powershell -ExecutionPolicy Bypass -File scripts/deploy-phone.ps1"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.1",

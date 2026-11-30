@@ -18,6 +18,7 @@ import {
 } from "./nativeAndroid";
 import { getTownName } from "./reverseGeocode";
 import { addUniqueString, getJson, getNumber, setJson, setNumber, STORAGE_KEYS } from "./storage";
+import { countVoivodeshipTile } from "./progressCore";
 import { getTileId } from "./tiles";
 import { appendActiveTripPoint, hasActiveTrip } from "./trips";
 import { unlockDistanceAchievements } from "./useMotoQuestTracking";
@@ -29,15 +30,6 @@ type Point = {
   speedKmh: number | null;
   timestamp: number;
 };
-
-function voivodeshipSlug(name: string) {
-  return name
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
 
 export function useTripRecorder(enabled: boolean) {
   useEffect(() => {
@@ -79,12 +71,7 @@ export function useTripRecorder(enabled: boolean) {
 
       const voivodeship = await getVoivodeship(point.lat, point.lon);
       if (voivodeship !== "Nieznane") {
-        if (newTile) {
-          const counts = getJson<Record<string, number>>(STORAGE_KEYS.voivodeshipTiles, {});
-          const slug = voivodeshipSlug(voivodeship);
-          counts[slug] = (counts[slug] || 0) + 1;
-          setJson(STORAGE_KEYS.voivodeshipTiles, counts);
-        }
+        if (newTile) countVoivodeshipTile(voivodeship);
         if (addUniqueString(STORAGE_KEYS.voivodeships, voivodeship).added) {
           unlockAchievement("first-voivodeship", "Pierwsze województwo", 500);
         }
